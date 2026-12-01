@@ -72,6 +72,8 @@ $(call soong_config_set_bool,qtidisplay,gralloc4,true)
 $(call soong_config_set_bool,qtidisplay,drmpp,true)
 $(call soong_config_set,qtidisplay,gralloc_handle_has_reserved_size,true)
 $(call soong_config_set,ufsbsg,ufsframework,bsg)
+$(call soong_config_set_bool,tinycompress,enable_extended_compress_format,true)
+$(call soong_config_set_bool,rmnetctl,old_rmnet_data,true)
 
 # Filesystem
 TARGET_FS_CONFIG_GEN := $(DEVICE_PATH)/configs/config.fs
