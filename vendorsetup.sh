@@ -79,7 +79,13 @@ cc_library_shared {
         "tinyxmlerror.cpp",
         "tinyxmlparser.cpp",
     ],
-    cflags: ["-DTIXML_USE_STL"],
+    cflags: [
+        "-DTIXML_USE_STL",
+        "-Wno-error",
+        "-Wno-undefined-bool-conversion",
+        "-Wno-logical-op-parentheses",
+    ],
+    export_cflags: ["-Wno-undefined-bool-conversion"],
     export_include_dirs: ["."],
 }
 EOF
