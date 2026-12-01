@@ -209,8 +209,8 @@ PRODUCT_COPY_FILES += \
 # Dolby (LunarisDolby + Dolby Atmos/Spatializer/Vision backend)
 $(call inherit-product, hardware/dolby/dolby.mk)
 
-# AxionFX (disabled: requires external libsteamaudio not present in tree)
-# $(call inherit-product, packages/apps/AxionFx/config.mk)
+# AxionFX (app + AIDL & legacy audio effect backends)
+$(call inherit-product, packages/apps/AxionFx/config.mk)
 
 # DRM
 PRODUCT_PACKAGES += \
@@ -334,7 +334,6 @@ PRODUCT_SOURCE_ROOT_DIRS += \
     -hardware/qcom-caf/sm8350/audio/hal \
     -hardware/xiaomi/packages/EsimSwitcher \
     -hardware/xiaomi/packages/Euicc \
-    -packages/apps/AxionFx \
     -vendor/qcom/common/vendor
 
 # Lineage Health
