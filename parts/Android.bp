@@ -18,7 +18,7 @@ android_app {
     privileged: true,
 
     static_libs: [
-        "org.lineageos.settings.resources",
+        "co.aospa.resources",
         "vendor.lineage.health-V2-java",
         "androidx.core_core-ktx",
         "androidx.activity_activity-compose",

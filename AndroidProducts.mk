@@ -4,5 +4,5 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/lineage_redwood.mk
+# Product makefiles are registered in vendor/aospa/products/AndroidProducts.mk
+PRODUCT_MAKEFILES :=

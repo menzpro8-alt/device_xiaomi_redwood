@@ -4,6 +4,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+# Platform
+TARGET_BOARD_PLATFORM := lahaina
+
 # NFC
 TARGET_NFC_SUPPORTED_SKUS := redwood
 
@@ -36,9 +39,6 @@ PRODUCT_COPY_FILES += \
 
 # Setup dalvik vm configs
 $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
-
-# Add common definitions for Qualcomm
-$(call inherit-product, hardware/qcom-caf/common/common.mk)
 
 # Always preopt extracted APKs to prevent extracting out of the APK for gms modules.
 PRODUCT_ALWAYS_PREOPT_EXTRACTED_APK := true
@@ -209,8 +209,8 @@ PRODUCT_COPY_FILES += \
 # Dolby (LunarisDolby + Dolby Atmos/Spatializer/Vision backend)
 $(call inherit-product, hardware/dolby/dolby.mk)
 
-# AxionFX (app + AIDL & legacy audio effect backends)
-$(call inherit-product, packages/apps/AxionFx/config.mk)
+# AxionFX (disabled: requires external libsteamaudio not present in tree)
+# $(call inherit-product, packages/apps/AxionFx/config.mk)
 
 # DRM
 PRODUCT_PACKAGES += \
@@ -326,6 +326,17 @@ LOCAL_KERNEL := device/xiaomi/redwood-kernel-6.18/Image
 PRODUCT_COPY_FILES += \
 	$(LOCAL_KERNEL):kernel
 
+# Exclude Lineage health HAL (already provided by vendor/aospa/interfaces/health)
+# Exclude sm8350 audio HAL (vendor/xiaomi/redwood provides prebuilt audio.primary.lahaina & libhdmiedid)
+PRODUCT_SOURCE_ROOT_DIRS += \
+    -hardware/dolby/shim \
+    -hardware/lineage/interfaces/health \
+    -hardware/qcom-caf/sm8350/audio/hal \
+    -hardware/xiaomi/packages/EsimSwitcher \
+    -hardware/xiaomi/packages/Euicc \
+    -packages/apps/AxionFx \
+    -vendor/qcom/common/vendor
+
 # Lineage Health
 PRODUCT_PACKAGES += \
     ArchiveTune \
@@ -414,7 +425,6 @@ endif
 PRODUCT_PACKAGES += \
     ApertureOverlayRedwood \
     CarrierConfigOverlayRedwood \
-    LineageSDKOverlayRedwood \
     TelephonyOverlayRedwood
 
 PRODUCT_PACKAGES += \
@@ -434,11 +444,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_ENFORCE_RRO_TARGETS := *
 
 # Partitions
-PRODUCT_PACKAGES += \
-    vendor_bt_firmware_mountpoint \
-    vendor_dsp_mountpoint \
-    vendor_firmware_mnt_mountpoint
-
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
 # Power
@@ -499,7 +504,10 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/google/pixel/thermal \
     hardware/lineage/interfaces/power-libperfmgr \
     hardware/qcom-caf/common/libqti-perfd-client \
-    hardware/xiaomi
+    hardware/qcom-caf/sm8350 \
+    hardware/qcom/wlan/qcwcn/wpa_supplicant_8_lib \
+    hardware/xiaomi \
+    vendor/qcom/opensource/display
 
 # Telephony
 PRODUCT_PACKAGES += \
@@ -516,7 +524,6 @@ PRODUCT_PACKAGES += \
     qcrilNrDb_vendor
 
 PRODUCT_BOOT_JARS += \
-    telephony-ext \
     xiaomi-telephony-stub
 
 PRODUCT_COPY_FILES += \
