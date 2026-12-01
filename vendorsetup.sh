@@ -1,0 +1,60 @@
+#!/bin/bash
+#
+# vendorsetup.sh for device/xiaomi/redwood
+# Auto-executed when running "source build/envsetup.sh"
+#
+
+_redwood_vendorsetup() {
+    local script_dir rom_root
+    script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+    rom_root="$(cd -- "$script_dir/../../.." && pwd -P)"
+
+    _redwood_clone() {
+        local rel_path="$1" repo_url="$2" branch="$3"
+        local target="$rom_root/$rel_path"
+        if [ ! -d "$target" ]; then
+            echo "[redwood] Cloning $rel_path ($branch)..."
+            mkdir -p "$(dirname "$target")"
+            git clone --depth=1 -b "$branch" "$repo_url" "$target" || \
+                echo "[redwood] WARNING: Failed to clone $rel_path from $repo_url"
+        fi
+    }
+
+    # Kernel prebuilts
+    _redwood_clone "device/xiaomi/redwood-kernel-6.18" \
+        "https://github.com/menzpro8-alt/device_xiaomi_redwood-kernel-6.18.git" "main"
+
+    # Vendor trees
+    _redwood_clone "vendor/xiaomi/redwood" \
+        "https://github.com/menzpro8-alt/vendor_xiaomi_redwood.git" "seventeen"
+    _redwood_clone "vendor/xiaomi/redwood-miuicamera" \
+        "https://github.com/menzpro8-alt/vendor_xiaomi_redwood-miuicamera.git" "seventeen"
+
+    # Kernel sources, devicetrees, and modules (for local kernel builds)
+    _redwood_clone "kernel/xiaomi/redwood-6.18-kernel" \
+        "https://github.com/menzpro8-alt/redwood-6.18-kernel.git" "main"
+    _redwood_clone "kernel/xiaomi/redwood-6.18-devicetrees" \
+        "https://github.com/menzpro8-alt/redwood-6.18-devicetrees.git" "main"
+    _redwood_clone "kernel/xiaomi/redwood-6.18-modules" \
+        "https://github.com/menzpro8-alt/redwood-6.18-modules.git" "main"
+
+    # Prevent Soong/Kati from scanning Qualcomm Android.bp/Android.mk in kernel/xiaomi
+    if [ -d "$rom_root/kernel/xiaomi" ] && [ ! -f "$rom_root/kernel/xiaomi/.find-ignore" ]; then
+        : > "$rom_root/kernel/xiaomi/.find-ignore"
+    fi
+
+    # Hardware & Audio/Music extras
+    _redwood_clone "hardware/xiaomi" \
+        "https://github.com/LineageOS/android_hardware_xiaomi.git" "lineage-24.0"
+    _redwood_clone "hardware/dolby" \
+        "https://github.com/ziti-resources/hardware_dolby.git" "17"
+    _redwood_clone "packages/apps/AxionFx" \
+        "https://github.com/menzpro8-alt/android_packages_apps_AxionFx.git" "lineage-24.0"
+    _redwood_clone "packages/apps/ArchiveTune" \
+        "https://github.com/menzpro8-alt/packages_apps_ArchiveTune.git" "main"
+
+    unset -f _redwood_clone
+}
+
+_redwood_vendorsetup
+unset -f _redwood_vendorsetup
