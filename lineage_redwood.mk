@@ -11,6 +11,16 @@ ifeq ($(TARGET_BUILD_VARIANT),userdebug)
 WITH_ADB_INSECURE := true
 endif
 
+# MistOS flags (set before inheriting vendor/lineage/config/common_full_phone.mk)
+MISTOS_MAINTAINER := hamid
+WITH_GMS := true
+TARGET_ENABLE_BLUR := true
+TARGET_SUPPORTS_QUICK_TAP := true
+
+# Audio & Dolby flags (set before inheriting device.mk and vendor/lineage/config/common.mk)
+TARGET_INCLUDES_OEM_App := false
+TARGET_INCLUDES_DolbyVision := true
+
 # Inherit from redwood device
 $(call inherit-product, device/xiaomi/redwood/device.mk)
 
@@ -34,6 +44,11 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
     DeviceName=$(PRODUCT_SYSTEM_DEVICE) \
     DeviceProduct=$(PRODUCT_SYSTEM_NAME)
 
-# Flags
-TARGET_INCLUDES_OEM_App := true
-TARGET_INCLUDES_DolbyVision := true
+# Replace Google Messages / Contacts / Files / Photos / Phone with the
+# lightweight non-GApps apps (Messaging, Contacts, DocumentsUI, Glimpse, Dialer)
+PRODUCT_PACKAGES += \
+    Contacts \
+    Dialer \
+    DocumentsUI \
+    Glimpse \
+    messaging

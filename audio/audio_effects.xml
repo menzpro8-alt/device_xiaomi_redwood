@@ -56,6 +56,9 @@
         <!--DOLBY SPATIALIZER-->
         <library name="spatializer" path="libswspatializer.so"/>
         <!--DOLBY SPATIALIZER-->
+        <!--AXIONFX-->
+        <library name="axionfx" path="libaxionfx_legacy.so"/>
+        <!--AXIONFX END-->
     </libraries>
     <effects>
         <effectProxy name="bassboost" library="proxy" uuid="14804144-a5ee-4d24-aa88-0002a5d5c51b">
@@ -120,6 +123,9 @@
         <!--DOLBY SPATIALIZER-->
         <effect name="spatializer" library="spatializer" uuid="ccd4cf09-a79d-46c2-9aae-06a1698d6c8f"/>
         <!--DOLBY SPATIALIZER-->
+        <!--AXIONFX-->
+        <effect name="axionfx" library="axionfx" uuid="f35cb927-a887-4f3d-847f-770634486d53"/>
+        <!--AXIONFX END-->
     </effects>
     <postprocess>
         <stream type="voice_call">

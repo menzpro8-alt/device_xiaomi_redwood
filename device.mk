@@ -206,8 +206,11 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     hardware/qcom-caf/sm8350/display/config/snapdragon_color_libs_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/snapdragon_color_libs_config.xml
 
-# Dolby
+# Dolby (LunarisDolby + Dolby Atmos/Spatializer/Vision backend)
 $(call inherit-product, hardware/dolby/dolby.mk)
+
+# AxionFX (app + AIDL & legacy audio effect backends)
+$(call inherit-product, packages/apps/AxionFx/config.mk)
 
 # DRM
 PRODUCT_PACKAGES += \
@@ -325,12 +328,13 @@ PRODUCT_COPY_FILES += \
 
 # Lineage Health
 PRODUCT_PACKAGES += \
+    ArchiveTune \
     vendor.lineage.health-service.default
 
 $(call soong_config_set,lineage_health,charging_control_charging_disabled,1)
 $(call soong_config_set,lineage_health,charging_control_charging_enabled,0)
 $(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/qcom-battery/input_suspend)
-$(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,false)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,true)
 
 # Media
 PRODUCT_COPY_FILES += \

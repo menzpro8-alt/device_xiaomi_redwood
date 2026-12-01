@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     Copyright (C) 2013-2016 The CyanogenMod Project
-                   2017-2022 The LineageOS Project
+     Copyright (C) 2020 The LineageOS Project
 
      Licensed under the Apache License, Version 2.0 (the "License");
      you may not use this file except in compliance with the License.
@@ -15,40 +14,305 @@
      See the License for the specific language governing permissions and
      limitations under the License.
 -->
-<resources>
-
-    <!-- Clear Speaker -->
-    <string name="clear_speaker_title">Clear speaker</string>
-    <string name="clear_speaker_summary">Play a 30-second audio to clear the speaker</string>
-    <string name="clear_speaker_description">Run this feature once or twice if you find that your speaker is lightly blocked by dust. Set media volume to maximum.\n\nIf the speaker is blocked heavily, run this feature 2-5 times while shaking your device with the speaker facing downwards.</string>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 
     <!-- Thermal profiles -->
-    <string name="thermal_title">Optimization profiles</string>
-    <string name="thermal_summary">Adjust per-app profiles for optimum performance</string>
+    <string name="thermal_title">Thermal profiles</string>
+    <string name="thermal_summary">Adjust per-app thermal profiles for optimum performance</string>
     <string name="thermal_default">No optimization</string>
     <string name="thermal_benchmark">Performance</string>
+    <string name="thermal_browser">Browser</string>
     <string name="thermal_camera">Camera</string>
     <string name="thermal_dialer">Dialer</string>
-    <string name="thermal_gaming">Games</string>
+    <string name="thermal_gaming">Gaming</string>
+    <string name="thermal_navigation">Navigation</string>
+    <string name="thermal_streaming">Streaming</string>
+    <string name="thermal_video">Video</string>
 
-    <!-- Touch Control Settings -->
-    <string name="touch_control_title">Touch screen optimizations</string>
-    <string name="touch_game_mode_title">Enable game mode</string>
-    <string name="touch_game_mode_summary">Helps to improve the gaming experience by optimizing the touch screen</string>
-    <string name="touch_response_title">Touch response</string>
-    <string name="touch_response_summary">Controls touch response</string>
-    <string name="touch_sensitivity_title">Touch sensitivity</string>
-    <string name="touch_sensitivity_summary">Controls the sensitivity for repeated taps</string>
-    <string name="touch_resistant_title">Touch-resistant area</string>
-    <string name="touch_resistant_summary">Reduces sensitivity near the edges to prevent accidental touches</string>
-
-    <!-- Refresh Rate per-app -->
-    <string name="refresh_rate_tile_title">Refresh Rate</string>
-    <string name="refresh_title">Refresh rate per-app</string>
-    <string name="refresh_summary">Set a specific refresh rate for each application</string>
+    <!-- Per-app refresh rate -->
+    <string name="refresh_title">Per-app refresh rate</string>
+    <string name="refresh_tile_title">Refresh Rate</string>
+    <string name="refresh_summary">Set the maximum refresh rate for a specific application</string>
     <string name="refresh_default">Default</string>
-    <string name="refresh_medium">Medium (60Hz)</string>
-    <string name="refresh_high">High (90Hz)</string>
-    <string name="refresh_extreme">Extreme (120Hz)</string>
+    <string name="refresh_standard">60Hz</string>
+    <string name="refresh_extreme">120Hz</string>
+    <string name="refresh_land">60Hz on Landscape</string>
+
+    <!-- Clear Speaker -->
+   <string name="clear_speaker_title">Clear speaker</string>
+   <string name="clear_speaker_summary">Play a 30-second audio to clear the speaker</string>
+   <string name="clear_speaker_description">Run this feature once or twice if you find that your speaker is lightly blocked by dust. Set media volume to maximum.\n\nIf the speaker is blocked heavily, run this feature 2-5 times while shaking your device with the speaker facing downwards.</string>
+
+    <!-- HBM settings -->
+    <string name="hbm_fragment_title">High brightness mode</string>
+    <string name="hbm_fragment_summary">Settings for HBM</string>
+    <string name="hbm_mode_title">HBM</string>
+    <string name="hbm_mode_summary">Enable peak luminance</string>
+    <string name="auto_hbm_title">Automatic HBM</string>
+    <string name="auto_hbm_summary">Enable peak luminance based on sunlight</string>
+    <string name="auto_hbm_threshold_title">Threshold</string>
+    <string name="auto_hbm_threshold_summary">threshold (lux)</string>
+    <string name="hbm_disable_time_title">Disable delay</string>
+    <string name="hbm_disable_time_summary">disable delay (seconds)</string>
+    <string name="hbm_mode_warning">Long time usage of High brightness mode may damage your display</string>
+
+    <!-- DC dimming settings -->
+    <string name="dc_dimming_enable_title">DC Dimming</string>
+    <string name="dc_dimming_enable_summary">Reduces eye strain in low light conditions</string>
+    <string name="dc_dimming_enable_summary_not_supported">DC Dimming is currently not supported by the kernel</string>
+
+    <!-- Fastcharge settings -->
+    <string name="fastcharge_bypass_title">Bypass charging</string>
+    <string name="fastcharge_bypass_summary">Directly power device from charger (may reduce battery wear)</string>
+    <string name="fastcharge_bypass_warning">Warning: Bypass charging may cause unstable power delivery in some cases. Use at your own risk!</string>
+    <string name="fastcharge_bypass_unavailable">Bypass charging not supported on this device</string>
+
+    <!-- Charging control -->
+    <string name="charging_control_title">Charging control</string>
+    <string name="charging_control_summary">Set charging limit and customize charging behavior</string>
+    <string name="charging_control_mode_title">Charging options</string>
+    <string name="charging_control_mode_limit_summary">Limit charging to a specified percentage</string>
+    <string name="charging_control_limit_title">Charging limit</string>
+    <string name="charging_control_limit_summary">Stop charging when battery reaches target</string>
+    <string name="charging_control_advanced_title">Advanced options</string>
+    <string name="charging_control_reset_limit_title">Resume threshold</string>
+    <string name="charging_control_reset_time_title">Maximum pause time</string>
+
+    <!-- Kamis Stuff -->
+    <string name="kamis_stuff_title">Kamis Stuff</string>
+    <string name="kamis_stuff_summary">Bricking Time!</string>
+
+    <!-- Useless Mode -->
+    <string name="useless_mode_title">Useless Mode</string>
+    <string name="useless_mode_summary">Toggle this for absolutely no reason</string>
+    <string name="useless_mode_enabled_summary">Useless mode is ON - Expect random buzzing and flickering!</string>
+    <string name="useless_mode_disabled_summary">Useless mode is OFF - Your device remains boringly normal</string>
+    <string name="useless_info_category">Information</string>
+    <string name="useless_info_title">About Useless Mode</string>
+    <string name="useless_info_summary">This toggle does absolutely nothing useful. It exists purely for entertainment purposes and may cause random vibrations, screen flickering, and existential confusion. No actual device functionality is affected.</string>
+    <string name="useless_mode_warning_title">⚠️ Useless Mode Warning</string>
+    <string name="useless_mode_status_title">🎉 Useless Mode Status</string>
+    <string name="useless_mode_accept">I Accept the Uselessness</string>
+    <string name="useless_mode_cancel">Cancel</string>
+    <string name="useless_mode_amazing">Amazing!</string>
+
+    <!-- Kernel Manager -->
+    <string name="kernel_manager_title">Kernel Manager</string>
+    <string name="kernel_manager_summary">Manage CPU frequencies and governor</string>
+    <string name="cpu_governor_title">CPU Governor</string>
+    <string name="cpu_governor_summary">Current: %s</string>
+    <string name="cpu_min_freq_title">Minimum Frequency</string>
+    <string name="cpu_max_freq_title">Maximum Frequency</string>
+    <string name="efficiency_cluster_title">Efficiency Cluster</string>
+    <string name="performance_cluster_title">Performance Cluster</string>
+    <string name="kernel_info_category">Information</string>
+    <string name="kernel_info_title">About Kernel Manager</string>
+    <string name="kernel_info_summary">Manage CPU governor and frequency scaling for all CPU clusters. Changes may affect performance and battery life.</string>
+    <string name="apply_settings">Apply Settings</string>
+    <string name="reset_settings">Reset to Default</string>
+    <string name="settings_applied">Settings applied successfully</string>
+    <string name="settings_reset">Settings reset to default</string>
+
+    <!-- Dirac settings -->
+    <string name="dirac_enable">Enable dirac</string>
+    <string name="dirac_title">Dirac™ Sound</string>
+    <string name="dirac_summary">Optimize audio quality</string>
+    <string name="dirac_headset_title">Choose headphones type</string>
+    <string name="dirac_preset_title">Choose a preset</string>
+    <string name="dirac_hifi_enable_title">Enable Hi-fi</string>
+    <string name="dirac_hifi_title">Hi-Fi</string>
+    <string name="dirac_hifi_summary">Decrease noise and Distortion and increase audio quality</string>
+
+    <!-- Dirac settings: Headset types -->
+    <string name="dirac_headset_default">Default</string>
+    <string name="dirac_headset_earbuds">Mi Earbuds</string>
+    <string name="dirac_headset_in_ear_2013">Mi In-Ear (2013)</string>
+    <string name="dirac_headset_piston_1">Mi Piston-1</string>
+    <string name="dirac_headset_general">General</string>
+    <string name="dirac_headset_general_inear">General In-Ear</string>
+    <string name="dirac_headset_piston_basic">Basic Edition</string>
+    <string name="dirac_headset_piston_2">Mi Piston-2</string>
+    <string name="dirac_headset_piston_standard">Standard Edition</string>
+    <string name="dirac_headset_headphone">Mi Headphones</string>
+    <string name="dirac_headset_piston_youth">Youth Edition</string>
+    <string name="dirac_headset_piston_color">Color Edition</string>
+    <string name="dirac_headset_in_ear">Mi In-Ear</string>
+    <string name="dirac_headset_capsule">Mi Capsule</string>
+    <string name="dirac_headset_in_ear_pro">Mi In-Ear Pro</string>
+    <string name="dirac_headset_comfort">Mi Comfort</string>
+    <string name="dirac_headset_reduction_noise">Mi Noise Cancelling Type-C</string>
+    <string name="dirac_headset_cancelling">Mi Noise Cancelling 3.5mm</string>
+    <string name="dirac_headset_half_in_ear">Mi Half In-Ear</string>
+    <string name="dirac_headset_in_ear2">Mi In-Ear 2</string>
+    <string name="dirac_headset_earphone_basic">Mi Earphones Basic</string>
+    <string name="dirac_headset_earphone">Mi Earphones</string>
+    <string name="dirac_headset_ear_four">Mi Quadruple Driver Earphones</string>
+    <string name="dirac_headset_piston_typec">Mi In-Ear Headphones (Type-C)</string>
+    <string name="dirac_headset_bluetooth_collar">Mi Bluetooth Neckband</string>
+    <string name="dirac_headset_bluetooth_linefree">Mi Bluetooth Earphones</string>
+    <string name="dirac_headset_redmi_earphones">Redmi Earphones</string>
+    <string name="dirac_headset_dual_driver_in_ear">Mi Dual Driver In-ear Earphones</string>
+
+    <!-- Dirac settings: Equalizer presets -->
+    <string name="dirac_preset_default">Default</string>
+    <string name="dirac_preset_rock">Rock</string>
+    <string name="dirac_preset_jazz">Jazz</string>
+    <string name="dirac_preset_pop">Pop</string>
+    <string name="dirac_preset_classical">Classical</string>
+    <string name="dirac_preset_hiphop">Hip Hop</string>
+    <string name="dirac_preset_blues">Blues</string>
+    <string name="dirac_preset_electronic">Electronic</string>
+    <string name="dirac_preset_country">Country</string>
+    <string name="dirac_preset_dance">Dance</string>
+    <string name="dirac_preset_metal">Metal</string>
+    <string name="dirac_preset_bass_booster">Bass Booster</string>
+    <string name="dirac_preset_live">Live</string>
+    <string name="dirac_preset_balanced">Balanced</string>
+    <string name="dirac_preset_bass_reduction">Bass Reduction</string>
+    <string name="dirac_preset_treble_reduction">Treble Reduction</string>
+    <string name="dirac_preset_soft_bass">Soft Bass</string>
+    <string name="dirac_preset_soft_treble">Soft Treble</string>
+
+    <!-- Dirac settings: Sound Scenes -->
+    <string name="music_headset_scenario_select">Choose scene</string>
+    <string name="music_headset_scenario_intelligent">Smart</string>
+    <string name="music_headset_scenario_music">Music</string>
+    <string name="music_headset_scenario_video">Video</string>
+    <string name="music_headset_scenario_vocal">Voice</string>
+
+    <!-- Per-app upscale -->
+    <string name="upscale_title">Per-app Resolution</string>
+    <string name="upscale_summary">Set resolution for specific applications</string>
+    <string name="upscale_default">Native</string>
+    <string name="upscale_480p">480p</string>
+    <string name="upscale_540p">540p</string>
+    <string name="upscale_720p">720p</string>
+    <string name="upscale_1080p">1080p</string>
+    <string name="upscale_1_5k">1.5K</string>
+
+    <!-- FPS Info -->
+    <string name="fps_info_title">FPS Info</string>
+    <string name="fps_info_summary">Show overlay with current frames per second</string>
+    <string name="fps_text_placeholder">FPS: <xliff:g id="fps" example="90">%1$d</xliff:g></string>
+
+    <!-- High touch polling rate -->
+    <string name="high_touch_polling_title">High touch polling rate</string>
+    <string name="high_touch_polling_summary">Increase touch screen polling rate for faster response</string>
+
+    <!-- System-wide resolution -->
+    <string name="system_resolution_title">System resolution</string>
+    <string name="system_resolution_summary">Baseline applied system-wide: %1$s</string>
+    <string name="system_resolution_summary_setting">Baseline applied system-wide</string>
+    <string name="system_resolution_note">Per-app resolution rules override the baseline while those apps are in the foreground</string>
+    <string name="resolution_default">1080p</string>
+    <string name="resolution_480p">480p</string>
+    <string name="resolution_540p">540p</string>
+    <string name="resolution_720p">720p</string>
+    <string name="resolution_1_5k">1.5K</string>
+
+    <!-- kcal -->
+    <string name="device_kcal_title">Display Calibration</string>
+    <string name="device_kcal_summary">Display color calibration using KCAL</string>
+    <string name="advanced_settings_kcal">Display Color Calibration</string>
+    <string name="kcal_summary">Control display color temperature, saturation, contrast and hue</string>
+    <string name="cat_colormanagement">Color Settings</string>
+    <string name="cat_calibration">Display Calibration</string>
+
+    <string name="set_on_boot">Set On Boot</string>
+    <string name="color_red">Red</string>
+    <string name="color_green">Green</string>
+    <string name="color_blue">Blue</string>
+    <string name="saturation">Saturation</string>
+    <string name="value">Value</string>
+    <string name="contrast">Contrast</string>
+    <string name="hue">Hue</string>
+    <string name="grayscale">Grayscale Display</string>
+
+    <string name="presets_dialog_title">Select Preset</string>
+
+    <!-- Presets -->
+    <string name="preset_default">Default</string>
+    <string name="preset_version_1">Version 1</string>
+    <string name="preset_version_2">Version 2</string>
+    <string name="preset_version_3">Version 3</string>
+    <string name="preset_triluminous">Triluminous</string>
+    <string name="preset_deep_black_white">Deep Black and White</string>
+    <string name="preset_deep_natural">Deep Natural</string>
+    <string name="preset_cool_amoled">Cool Amoled</string>
+    <string name="preset_extreme_amoled">Extreme Amoled</string>
+    <string name="preset_warm_amoled">Warm Amoled</string>
+    <string name="preset_hybrid_mamba">Hybrid Mamba</string>
+    <string name="preset_burn_in">Burn in Shit</string>
+    <string name="preset_retention">Retention Fix</string>
+    <string name="preset_gerard_extrem_cool">Gerard Extreme Cool</string>
+    <string name="preset_yoyoz808">Yoyoz808</string>
+    <string name="preset_purian">Purian</string>
+    <string name="preset_deep_black_colorful">Deep Black Colorful</string>
+    <string name="preset_vomer_deep_rich">Vomer Deep Rich</string>
+    <string name="preset_franco">Franco</string>
+    <string name="preset_wrinklefree_cool">WrinkleFree Cool</string>
+    <string name="preset_harley_tech">Harley-Tech</string>
+    <string name="preset_perfection">Perfection</string>
+    <string name="preset_banged_up">Banged up</string>
+    <string name="preset_sim_cooler">SimCooler</string>
+    <string name="preset_obsanity">Obsanity</string>
+    <string name="preset_obsanity_ips">Obsanity IPS</string>
+    <string name="preset_sir_banger">Sir Banger</string>
+
+    <!-- menu -->
+    <string name="kcal_presets">@string/presets_dialog_title</string>
+    <string name="kcal_reset">Reset</string>
+
+    <!-- SysfsSwitchPreference -->
+    <string name="sysfs_node_unavailable">Not supported on this device</string>
+
+    <!-- Double tap to wake -->
+    <string name="dt2w_enable_title">Double tap to wake</string>
+    <string name="dt2w_enable_summary">Double tap the screen to wake the device</string>
+
+    <!-- Navigation & common UI -->
+    <string name="tab_display">Display</string>
+    <string name="tab_audio">Audio</string>
+    <string name="tab_system">System</string>
+    <string name="search_apps_hint">Search apps…</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Xiaomi Touch Feature -->
+    <string name="touch_feature_title">Touch Feature</string>
+    <string name="touch_feature_summary">Tune touch sensitivity, stability, and edge rejection</string>
+    <string name="touch_feature_game_mode_title">Game touch mode</string>
+    <string name="touch_feature_tuning_section">Touch tuning</string>
+    <string name="touch_feature_sensitivity_title">Touch sensitivity</string>
+    <string name="touch_feature_sensitivity_summary">Adjust swipe and tap response threshold</string>
+    <string name="touch_feature_tolerance_title">Touch stability</string>
+    <string name="touch_feature_tolerance_summary">Reduce jitter during rapid or continuous taps</string>
+    <string name="touch_feature_edge_filter_title">Edge mistouch rejection</string>
+    <string name="touch_feature_edge_filter_summary">Ignore accidental touches along the screen edges</string>
+    <string name="touch_feature_edge_off">Off</string>
+    <string name="touch_feature_edge_low">Low</string>
+    <string name="touch_feature_edge_medium">Medium</string>
+    <string name="touch_feature_edge_high">High</string>
+    <string name="touch_feature_level_format">Level %1$d</string>
+    <string name="touch_feature_reset_defaults">Reset to defaults</string>
+    <string name="touch_feature_info_footer">Enable Game touch mode to apply hardware touch sensitivity, stability, and edge rejection tuning.</string>
+    <string name="touch_feature_unavailable">Xiaomi Touch Feature HAL is not available on this device.</string>
+
+    <!-- Display Color Profile (IDisplayFeature) -->
+    <string name="display_color_title">Display color profile</string>
+    <string name="display_color_summary">Hardware color calibration via Xiaomi DisplayFeature</string>
+    <string name="display_color_profile_title">Color profile</string>
+    <string name="display_color_profile_summary">Select panel color gamut and saturation preset</string>
+    <string name="display_color_default">System default</string>
+    <string name="display_color_vivid">Vivid</string>
+    <string name="display_color_saturated">Saturated</string>
+    <string name="display_color_standard">Standard</string>
+    <string name="display_color_original">Original color</string>
+    <string name="display_color_p3">Display P3</string>
+    <string name="display_color_srgb">sRGB</string>
+    <string name="display_color_aod_standard_title">Use Standard on AOD</string>
+    <string name="display_color_aod_standard_summary">Prevent black pixels from glowing during Always-On Display</string>
+    <string name="display_color_disclaimer_title">Compatibility note</string>
+    <string name="display_color_disclaimer_summary">This feature uses Xiaomi\'s hardware DisplayFeature HAL and is primarily intended for AOSP-based ROMs. On ColorOS or HyperOS, the ROM\'s own display engine may override or ignore these profiles. Avoid combining with KCAL presets if colors look unexpected.</string>
+    <string name="display_color_unavailable">Xiaomi DisplayFeature HAL is not available on this device.</string>
 
 </resources>

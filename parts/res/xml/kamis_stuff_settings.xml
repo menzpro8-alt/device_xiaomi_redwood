@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:sysfs="http://schemas.android.com/apk/res-auto"
+    android:title="@string/kamis_stuff_title">
+
+    <PreferenceCategory android:title="Display">
+        <Preference
+            android:key="refresh_rate"
+            android:title="@string/refresh_title"
+            android:summary="@string/refresh_summary" />
+
+        <Preference
+            android:key="resolution"
+            android:title="@string/upscale_title"
+            android:summary="@string/upscale_summary" />
+
+        <Preference
+            android:key="kcal"
+            android:title="@string/advanced_settings_kcal"
+            android:summary="@string/kcal_summary" />
+
+        <Preference
+            android:key="system_resolution"
+            android:title="@string/system_resolution_title"
+            android:summary="@string/system_resolution_summary_setting" />
+
+        <SwitchPreference
+            android:key="fps_info"
+            android:title="@string/fps_info_title"
+            android:summary="@string/fps_info_summary"
+            android:persistent="true" />
+
+        <org.lineageos.settings.preferences.SysfsSwitchPreference
+            android:key="high_touch_polling"
+            android:title="@string/high_touch_polling_title"
+            android:summary="@string/high_touch_polling_summary"
+            sysfs:sysfsPath="@string/config_touchPollingSysNode" />
+
+        <org.lineageos.settings.preferences.DT2WSwitchPreference
+            android:key="dt2w"
+            android:title="@string/dt2w_enable_title"
+            android:summary="@string/dt2w_enable_summary" />
+
+        <Preference
+            android:key="dc_dimming"
+            android:title="@string/dc_dimming_enable_title"
+            android:summary="@string/dc_dimming_enable_summary" />
+
+        <Preference
+            android:key="hbm"
+            android:title="@string/hbm_fragment_title"
+            android:summary="@string/hbm_fragment_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="Audio">
+        <Preference
+            android:key="dirac"
+            android:title="@string/dirac_title"
+            android:summary="@string/dirac_summary" />
+
+        <Preference
+            android:key="clear_speaker"
+            android:title="@string/clear_speaker_title"
+            android:summary="@string/clear_speaker_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="System">
+        <Preference
+            android:key="thermal"
+            android:title="@string/thermal_title"
+            android:summary="@string/thermal_summary" />
+
+        <Preference
+            android:key="smart_charging"
+            android:title="@string/charging_control_title"
+            android:summary="@string/charging_control_mode_limit_summary" />
+
+        <Preference
+            android:key="kernel_manager"
+            android:title="@string/kernel_manager_title"
+            android:summary="@string/kernel_manager_summary" />
+
+        <Preference
+            android:key="useless"
+            android:title="@string/useless_mode_title"
+            android:summary="@string/useless_mode_summary" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

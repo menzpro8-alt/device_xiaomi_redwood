@@ -15,3 +15,14 @@ persist.sys.fuse.passthrough.enable=true
 ro.lmk.swap_free_low_percentage=10
 ro.lmk.swap_compression_ratio=3
 ro.lmk.lowmem_min_oom_score=951
+
+# MistOS About Phone
+ro.mist.device=redwood
+ro.mist.device.name=POCO X5 Pro 5G
+ro.mist.soc=Snapdragon® 778G 5G
+ro.mist.platform=SM7325
+ro.mist.display=1080 x 2400, 120 Hz
+ro.mist.screen=6.67" AMOLED
+ro.mist.battery=5000mAh
+ro.mist.camera=108MP + 8MP + 2MP
+ro.mist.front=16MP
