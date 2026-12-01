@@ -80,7 +80,6 @@ cc_library_shared {
         "tinyxmlparser.cpp",
     ],
     cflags: [
-        "-DTIXML_USE_STL",
         "-Wno-error",
         "-Wno-undefined-bool-conversion",
         "-Wno-logical-op-parentheses",
