@@ -1,3 +1,10 @@
 attribute hal_mlipay;
 attribute hal_mlipay_client;
 attribute hal_mlipay_server;
+
+attribute hal_lineage_touch;
+expandattribute hal_lineage_touch true;
+attribute hal_lineage_touch_client;
+expandattribute hal_lineage_touch_client true;
+attribute hal_lineage_touch_server;
+expandattribute hal_lineage_touch_server false;
