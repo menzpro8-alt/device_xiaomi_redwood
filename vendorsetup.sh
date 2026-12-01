@@ -121,14 +121,20 @@ EOF
         cat << 'EOF' > "$rom_root/device/xiaomi/redwood-kernel-6.18/Android.bp"
 cc_library_headers {
     name: "generated_kernel_headers",
-    export_include_dirs: ["kernel-headers"],
+    export_include_dirs: [
+        "kernel-headers",
+        "kernel-headers/audio",
+    ],
     vendor_available: true,
     recovery_available: true,
 }
 
 cc_library_headers {
     name: "qti_kernel_headers",
-    export_include_dirs: ["kernel-headers"],
+    export_include_dirs: [
+        "kernel-headers",
+        "kernel-headers/audio",
+    ],
     vendor_available: true,
     recovery_available: true,
 }
