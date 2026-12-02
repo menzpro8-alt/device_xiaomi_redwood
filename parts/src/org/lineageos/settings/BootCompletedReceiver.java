@@ -95,7 +95,8 @@ public class BootCompletedReceiver extends BroadcastReceiver implements KcalCont
         ThermalUtils.startService(context);
 
         // Per-App-RR
-        RefreshUtils.startService(context);
+        // Refresh rate service disabled on boot to avoid conflicting with ROM refresh rate settings
+        // RefreshUtils.startService(context);
 
         // Per-App-Resolution
         ResolutionUtils.startService(context);
