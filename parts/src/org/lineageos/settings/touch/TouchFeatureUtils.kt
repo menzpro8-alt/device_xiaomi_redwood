@@ -19,8 +19,12 @@ package org.lineageos.settings.touch
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.preference.PreferenceManager
+import java.util.concurrent.Executors
 
 object TouchFeatureUtils {
+
+    private val executor = Executors.newSingleThreadExecutor()
+    private const val GAME_MODE_SETTLE_MS = 50L
 
     private const val PREF_GAME_MODE = "touch_feature_game_mode"
     private const val PREF_SENSITIVITY = "touch_feature_sensitivity"
@@ -57,7 +61,11 @@ object TouchFeatureUtils {
         )
         prefs(context).edit().putInt(PREF_SENSITIVITY, clamped).apply()
         if (isGameModeEnabled(context)) {
-            TouchFeatureClient.setModeValue(TouchFeatureClient.MODE_UP_THRESHOLD, clamped)
+            executor.execute {
+                if (TouchFeatureClient.isAvailable) {
+                    TouchFeatureClient.setModeValue(TouchFeatureClient.MODE_UP_THRESHOLD, clamped)
+                }
+            }
         }
     }
 
@@ -68,7 +76,11 @@ object TouchFeatureUtils {
         )
         prefs(context).edit().putInt(PREF_TOLERANCE, clamped).apply()
         if (isGameModeEnabled(context)) {
-            TouchFeatureClient.setModeValue(TouchFeatureClient.MODE_TOLERANCE, clamped)
+            executor.execute {
+                if (TouchFeatureClient.isAvailable) {
+                    TouchFeatureClient.setModeValue(TouchFeatureClient.MODE_TOLERANCE, clamped)
+                }
+            }
         }
     }
 
@@ -79,7 +91,11 @@ object TouchFeatureUtils {
         )
         prefs(context).edit().putInt(PREF_EDGE_FILTER, clamped).apply()
         if (isGameModeEnabled(context)) {
-            TouchFeatureClient.setModeValue(TouchFeatureClient.MODE_EDGE_FILTER, clamped)
+            executor.execute {
+                if (TouchFeatureClient.isAvailable) {
+                    TouchFeatureClient.setModeValue(TouchFeatureClient.MODE_EDGE_FILTER, clamped)
+                }
+            }
         }
     }
 
@@ -90,7 +106,14 @@ object TouchFeatureUtils {
             .putInt(PREF_EDGE_FILTER, TouchFeatureClient.EDGE_FILTER_DEFAULT)
             .apply()
         if (isGameModeEnabled(context)) {
-            applyTuningValues(context)
+            val sensitivity = getSensitivity(context)
+            val tolerance = getTolerance(context)
+            val edgeFilter = getEdgeFilter(context)
+            executor.execute {
+                if (TouchFeatureClient.isAvailable) {
+                    applyTuningValues(sensitivity, tolerance, edgeFilter)
+                }
+            }
         }
     }
 
@@ -98,31 +121,35 @@ object TouchFeatureUtils {
      * Applies current touch feature settings to the HAL.
      *
      * Note: FT3519T resets registers 0x81/0x85/0x8D when Touch_Game_Mode transitions to 1,
-     * so MODE_GAME_MODE must always be written BEFORE individual tuning modes.
+     * so MODE_GAME_MODE must always be written BEFORE individual tuning modes, with a short
+     * settle delay on a background thread.
      */
     fun applyAll(context: Context) {
-        if (!TouchFeatureClient.isAvailable) return
-        if (isGameModeEnabled(context)) {
-            TouchFeatureClient.setModeValue(TouchFeatureClient.MODE_GAME_MODE, 1)
-            applyTuningValues(context)
-        } else {
-            TouchFeatureClient.setModeValue(TouchFeatureClient.MODE_GAME_MODE, 0)
+        val enabled = isGameModeEnabled(context)
+        val sensitivity = getSensitivity(context)
+        val tolerance = getTolerance(context)
+        val edgeFilter = getEdgeFilter(context)
+        executor.execute {
+            if (!TouchFeatureClient.isAvailable) return@execute
+            if (enabled) {
+                TouchFeatureClient.setModeValue(TouchFeatureClient.MODE_GAME_MODE, 1)
+                try {
+                    Thread.sleep(GAME_MODE_SETTLE_MS)
+                } catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    return@execute
+                }
+                applyTuningValues(sensitivity, tolerance, edgeFilter)
+            } else {
+                TouchFeatureClient.setModeValue(TouchFeatureClient.MODE_GAME_MODE, 0)
+            }
         }
     }
 
-    private fun applyTuningValues(context: Context) {
-        TouchFeatureClient.setModeValue(
-            TouchFeatureClient.MODE_UP_THRESHOLD,
-            getSensitivity(context),
-        )
-        TouchFeatureClient.setModeValue(
-            TouchFeatureClient.MODE_TOLERANCE,
-            getTolerance(context),
-        )
-        TouchFeatureClient.setModeValue(
-            TouchFeatureClient.MODE_EDGE_FILTER,
-            getEdgeFilter(context),
-        )
+    private fun applyTuningValues(sensitivity: Int, tolerance: Int, edgeFilter: Int) {
+        TouchFeatureClient.setModeValue(TouchFeatureClient.MODE_UP_THRESHOLD, sensitivity)
+        TouchFeatureClient.setModeValue(TouchFeatureClient.MODE_TOLERANCE, tolerance)
+        TouchFeatureClient.setModeValue(TouchFeatureClient.MODE_EDGE_FILTER, edgeFilter)
     }
 
     @JvmStatic
