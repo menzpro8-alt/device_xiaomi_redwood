@@ -219,9 +219,22 @@ ENABLE_VENDOR_RIL_SERVICE := true
 VENDOR_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
 
 # SELinux
+TARGET_EXCLUDE_QCOM_SEPOLICY := true
 include device/lineage/sepolicy/libion/sepolicy.mk
 include device/lineage/sepolicy/libperfmgr/sepolicy.mk
-include device/qcom/sepolicy_vndr/SEPolicy.mk
+include device/qcom/sepolicy/SEPolicy.mk
+BOARD_VENDOR_SEPOLICY_DIRS += \
+    device/qcom/sepolicy_vndr/generic/vendor/common \
+    device/qcom/sepolicy_vndr/generic/vendor/common/attribute \
+    device/qcom/sepolicy_vndr/qva/vendor/common \
+    device/qcom/sepolicy_vndr/generic/vendor/$(TARGET_BOARD_PLATFORM) \
+    device/qcom/sepolicy_vndr/qva/vendor/$(TARGET_BOARD_PLATFORM)
+ifneq (,$(filter userdebug eng, $(TARGET_BUILD_VARIANT)))
+BOARD_VENDOR_SEPOLICY_DIRS += \
+    device/qcom/sepolicy_vndr/generic/vendor/test \
+    device/qcom/sepolicy_vndr/qva/vendor/test
+endif
+include device/qcom/common/sepolicy/SEPolicy.mk
 
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
 SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/public

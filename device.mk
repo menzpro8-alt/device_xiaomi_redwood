@@ -232,6 +232,12 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/fstab.qcom:$(TARGET_COPY_OUT_RECOVERY)/root/first_stage_ramdisk/fstab.default \
     $(LOCAL_PATH)/rootdir/etc/fstab.qcom:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.default
 
+# Firmware mount points
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/.keep:$(TARGET_COPY_OUT_VENDOR)/firmware_mnt/.keep \
+    $(LOCAL_PATH)/.keep:$(TARGET_COPY_OUT_VENDOR)/bt_firmware/.keep \
+    $(LOCAL_PATH)/.keep:$(TARGET_COPY_OUT_VENDOR)/dsp/.keep
+
 # GPS
 PRODUCT_PACKAGES += \
     android.hardware.gnss@2.1-impl-qti \
