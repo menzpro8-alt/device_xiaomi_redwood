@@ -1,0 +1,15 @@
+type vendor_hal_xiaomi_css, domain;
+type vendor_hal_xiaomi_css_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(vendor_hal_xiaomi_css)
+hwbinder_use(vendor_hal_xiaomi_css)
+get_prop(vendor_hal_xiaomi_css, hwservicemanager_prop)
+
+add_hwservice(vendor_hal_xiaomi_css, vendor_hal_displayfeature_hwservice)
+add_hwservice(vendor_hal_xiaomi_css, vendor_hal_touchfeature_hwservice)
+
+allow vendor_hal_xiaomi_css vendor_touchfeature_device:chr_file rw_file_perms;
+
+userdebug_or_eng(`
+  permissive vendor_hal_xiaomi_css;
+')

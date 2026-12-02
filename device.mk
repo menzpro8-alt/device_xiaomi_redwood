@@ -208,6 +208,8 @@ PRODUCT_COPY_FILES += \
 
 # Dolby (LunarisDolby + Dolby Atmos/Spatializer/Vision backend)
 $(call inherit-product, hardware/dolby/dolby.mk)
+PRODUCT_PACKAGES += \
+    LunarisDolby
 
 # AxionFX (app + AIDL & legacy audio effect backends)
 $(call inherit-product, packages/apps/AxionFx/config.mk)

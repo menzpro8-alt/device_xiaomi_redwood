@@ -1,1 +1,3 @@
 type hal_xiaomi_camera_hwservice, hwservice_manager_type;
+type vendor_hal_displayfeature_hwservice, hwservice_manager_type;
+type vendor_hal_touchfeature_hwservice, hwservice_manager_type;

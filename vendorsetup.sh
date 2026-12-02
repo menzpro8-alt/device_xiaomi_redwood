@@ -47,9 +47,18 @@ _redwood_vendorsetup() {
     _redwood_clone "hardware/xiaomi" \
         "https://github.com/LineageOS/android_hardware_xiaomi.git" "lineage-24.0"
     _redwood_clone "hardware/dolby" \
-        "https://github.com/ziti-resources/hardware_dolby.git" "17"
+        "https://github.com/suvojeet-sengupta/hardware_dolby.git" "moto/dolby-dolbyvision"
+    _redwood_clone "hardware/redwood-compat" \
+        "https://github.com/suvojeet-sengupta/android_hardware_redwood_compat.git" "seventeen"
     _redwood_clone "packages/apps/AxionFx" \
         "https://github.com/menzpro8-alt/android_packages_apps_AxionFx.git" "lineage-24.0"
+    _redwood_clone "external/steam-audio" \
+        "https://github.com/AxionAOSP/android_external_steam-audio.git" "lineage-24.0"
+
+    # Allow AxionFx and steam-audio to use libpffft
+    if [ -f "$rom_root/external/pffft/Android.bp" ] && ! grep -q "//external/steam-audio" "$rom_root/external/pffft/Android.bp"; then
+        sed -i '/"\/\/external\/webrtc:__subpackages__",/i \        "//external/steam-audio",\n        "//packages/apps/AxionFx:__subpackages__",' "$rom_root/external/pffft/Android.bp"
+    fi
     _redwood_clone "packages/apps/ArchiveTune" \
         "https://github.com/menzpro8-alt/packages_apps_ArchiveTune.git" "main"
 

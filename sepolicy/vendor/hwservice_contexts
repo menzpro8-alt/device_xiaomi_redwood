@@ -17,3 +17,7 @@ vendor.xiaomi.hardware.mlipay::IMlipayService                                 u:
 
 # Sensors
 vendor.xiaomi.hardware.citsensorservice::ICitSensorService                    u:object_r:vendor_hal_citsensorservice_xiaomi_hwservice:s0
+
+# Display & Touch Feature
+vendor.xiaomi.hardware.displayfeature::IDisplayFeature                        u:object_r:vendor_hal_displayfeature_hwservice:s0
+vendor.xiaomi.hardware.touchfeature::ITouchFeature                            u:object_r:vendor_hal_touchfeature_hwservice:s0

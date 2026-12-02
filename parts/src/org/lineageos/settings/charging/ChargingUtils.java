@@ -110,7 +110,7 @@ public class ChargingUtils {
         try {
             service.setChargingEnabled(enable);
             return true;
-        } catch (RemoteException e) {
+        } catch (RemoteException | RuntimeException e) {
             Log.e(TAG, "Failed to set charging enabled", e);
             return false;
         }
@@ -124,7 +124,7 @@ public class ChargingUtils {
 
         try {
             return service.getChargingEnabled();
-        } catch (RemoteException e) {
+        } catch (RemoteException | RuntimeException e) {
             Log.e(TAG, "Failed to get charging enabled", e);
             return true;
         }
@@ -138,7 +138,7 @@ public class ChargingUtils {
 
         try {
             return service.getSupportedMode();
-        } catch (RemoteException e) {
+        } catch (RemoteException | RuntimeException e) {
             Log.e(TAG, "Failed to get supported mode", e);
             return 0;
         }

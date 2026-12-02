@@ -15,6 +15,11 @@ debug.hwui.skia_use_perfetto_track_events=false
 debug.sf.disable_backpressure=1
 debug.sf.enable_hwc_vds=0
 
+# Infinity
+ro.product.marketname=POCO X5 Pro 5G
+ro.infinity.soc=Snapdragon 778G 5G
+ro.infinity.camera=108MP + 8MP + 2MP
+
 # Media
 media.aac_51_output_enabled=true
 media.stagefright.enable-aac=true

@@ -58,6 +58,11 @@
 /data/vendor/wlan_logs(/.*)?                                              u:object_r:vendor_wifi_vendor_data_file:s0
 /vendor/bin/nv_mac                                                        u:object_r:vendor_wcnss_service_exec:s0
 
+# Xiaomi Display & Touch Feature HALs
+/vendor/bin/displayfeature                                                u:object_r:vendor_hal_xiaomi_css_exec:s0
+/vendor/bin/hw/vendor\.xiaomi\.hardware\.displayfeature@1\.0-service      u:object_r:vendor_hal_xiaomi_css_exec:s0
+/vendor/bin/hw/vendor\.xiaomi\.hardware\.touchfeature@1\.0-service        u:object_r:vendor_hal_xiaomi_css_exec:s0
+
 # Graphics
 /vendor/lib64/adrenoutils_extra\.so                                        u:object_r:same_process_hal_file:s0
 /vendor/lib64/not(gsl|adreno_utils|llvm-glnext|llvm-qgl|dmabufheap)\.so    u:object_r:same_process_hal_file:s0

@@ -7,3 +7,7 @@ allow devicesettings_app vendor_sysfs_kgsl:{ file lnk_file } rw_file_perms;
 
 allow devicesettings_app vendor_sysfs_touch_mode:dir search;
 allow devicesettings_app vendor_sysfs_touch_mode:file rw_file_perms;
+
+allow devicesettings_app vendor_hal_displayfeature_hwservice:hwservice_manager find;
+allow devicesettings_app vendor_hal_touchfeature_hwservice:hwservice_manager find;
+binder_call(devicesettings_app, vendor_hal_xiaomi_css)

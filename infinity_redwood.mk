@@ -11,11 +11,13 @@ ifeq ($(TARGET_BUILD_VARIANT),userdebug)
 WITH_ADB_INSECURE := true
 endif
 
-# MistOS flags (set before inheriting vendor/lineage/config/common_full_phone.mk)
-MISTOS_MAINTAINER := hamid
-WITH_GMS := true
-TARGET_ENABLE_BLUR := true
-TARGET_SUPPORTS_QUICK_TAP := true
+# Maintainer Name
+INFINITY_MAINTAINER := Hamid
+# Whether the device supports Fingerprint On Display
+TARGET_HAS_UDFPS := false
+
+# Whether Including Google Apps
+WITH_GAPPS := true
 
 # Audio & Dolby flags (set before inheriting device.mk and vendor/lineage/config/common.mk)
 TARGET_INCLUDES_OEM_App := false
@@ -24,14 +26,14 @@ TARGET_INCLUDES_DolbyVision := true
 # Inherit from redwood device
 $(call inherit-product, device/xiaomi/redwood/device.mk)
 
-# Inherit some common Lineage stuff.
-$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+# Inherit some common Infinity stuff.
+$(call inherit-product, vendor/infinity/config/common_full_phone.mk)
 
 PRODUCT_BRAND := POCO
 PRODUCT_DEVICE := redwood
 PRODUCT_MANUFACTURER := Xiaomi
 PRODUCT_MODEL := 22101320G
-PRODUCT_NAME := lineage_redwood
+PRODUCT_NAME := infinity_redwood
 
 PRODUCT_GMS_CLIENTID_BASE := android-xiaomi
 

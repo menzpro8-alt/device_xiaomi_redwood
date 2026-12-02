@@ -1,3 +1,13 @@
+# Allow Lineage Health HAL (user system) to toggle /sys/class/qcom-battery/input_suspend.
+# It is a sysfs class attribute, so ueventd.rc alone does not chown/chmod it.
+on boot
+    chown system system /sys/class/qcom-battery/input_suspend
+    chmod 0660 /sys/class/qcom-battery/input_suspend
+
+on property:sys.boot_completed=1
+    chown system system /sys/class/qcom-battery/input_suspend
+    chmod 0660 /sys/class/qcom-battery/input_suspend
+
 # Charging modes from the battery settings. The charger firmware in the ADSP
 # keeps them only while it runs, so write them again once boot completes.
 #
