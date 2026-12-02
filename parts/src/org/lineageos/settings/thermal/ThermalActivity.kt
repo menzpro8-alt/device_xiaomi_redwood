@@ -44,6 +44,7 @@ class ThermalActivity : ComponentActivity() {
                     stringResource(R.string.thermal_navigation),
                     stringResource(R.string.thermal_streaming),
                     stringResource(R.string.thermal_video),
+                    stringResource(R.string.thermal_arvr),
                 )
 
                 HyperPerAppListScreen(

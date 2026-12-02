@@ -49,6 +49,7 @@ public final class ThermalUtils {
     protected static final int STATE_NAVIGATION = 6;
     protected static final int STATE_STREAMING = 7;
     protected static final int STATE_VIDEO = 8;
+    protected static final int STATE_ARVR = 9;
 
     private static final Map<Integer, String> THERMAL_STATE_MAP = Map.of(
         STATE_DEFAULT, "0",
@@ -56,10 +57,11 @@ public final class ThermalUtils {
         STATE_BROWSER, "11",
         STATE_CAMERA, "12",
         STATE_DIALER, "8",
-        STATE_GAMING, "15",
+        STATE_GAMING, "20",
         STATE_NAVIGATION, "19",
         STATE_STREAMING, "4",
-        STATE_VIDEO, "21"
+        STATE_VIDEO, "21",
+        STATE_ARVR, "15"
     );
 
     private static final String THERMAL_BENCHMARK = "thermal.benchmark=";
@@ -70,6 +72,7 @@ public final class ThermalUtils {
     private static final String THERMAL_NAVIGATION = "thermal.navigation=";
     private static final String THERMAL_STREAMING = "thermal.streaming=";
     private static final String THERMAL_VIDEO = "thermal.video=";
+    private static final String THERMAL_ARVR = "thermal.arvr=";
     private static final String THERMAL_DEFAULT = "thermal.default=";
 
     private static final String THERMAL_SCONFIG = "/sys/class/thermal/thermal_message/sconfig";
@@ -100,7 +103,8 @@ public final class ThermalUtils {
         if (value == null || value.isEmpty()) {
             value = THERMAL_BENCHMARK + ":" + THERMAL_BROWSER + ":" + THERMAL_CAMERA + ":" +
                     THERMAL_DIALER + ":" + THERMAL_GAMING + ":" + THERMAL_NAVIGATION + ":" +
-                    THERMAL_STREAMING + ":" + THERMAL_VIDEO + ":" + THERMAL_DEFAULT;
+                    THERMAL_STREAMING + ":" + THERMAL_VIDEO + ":" + THERMAL_DEFAULT + ":" +
+                    THERMAL_ARVR;
             writeValue(value);
         }
         return value;
@@ -131,12 +135,14 @@ public final class ThermalUtils {
         String[] prefixes = {
                 THERMAL_BENCHMARK, THERMAL_BROWSER, THERMAL_CAMERA,
                 THERMAL_DIALER, THERMAL_GAMING, THERMAL_NAVIGATION,
-                THERMAL_STREAMING, THERMAL_VIDEO, THERMAL_DEFAULT
+                THERMAL_STREAMING, THERMAL_VIDEO, THERMAL_DEFAULT,
+                THERMAL_ARVR
         };
         int[] states = {
                 STATE_BENCHMARK, STATE_BROWSER, STATE_CAMERA,
                 STATE_DIALER, STATE_GAMING, STATE_NAVIGATION,
-                STATE_STREAMING, STATE_VIDEO, STATE_DEFAULT
+                STATE_STREAMING, STATE_VIDEO, STATE_DEFAULT,
+                STATE_ARVR
         };
 
         String[] updated = new String[prefixes.length];
@@ -178,6 +184,8 @@ public final class ThermalUtils {
             state = STATE_VIDEO;
         } else if (modes.length > 8 && parsePackages(modes[8]).contains(packageName)) {
             state = STATE_DEFAULT;
+        } else if (modes.length > 9 && parsePackages(modes[9]).contains(packageName)) {
+            state = STATE_ARVR;
         } else {
             // derive a default state based on package name
             state = getDefaultStateForPackage(packageName);

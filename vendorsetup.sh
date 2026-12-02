@@ -28,7 +28,7 @@ _redwood_vendorsetup() {
     _redwood_clone "vendor/xiaomi/redwood" \
         "https://github.com/menzpro8-alt/vendor_xiaomi_redwood.git" "seventeen"
     _redwood_clone "vendor/xiaomi/redwood-miuicamera" \
-        "https://github.com/menzpro8-alt/vendor_xiaomi_redwood-miuicamera.git" "seventeen"
+        "https://github.com/suvojeet-sengupta/android_vendor_xiaomi_redwood-miuicamera.git" "miui-seventeen"
 
     # Kernel sources, devicetrees, and modules (for local kernel builds)
     _redwood_clone "kernel/xiaomi/redwood-6.18-kernel" \
