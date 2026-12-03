@@ -28,6 +28,8 @@ import android.view.Display.HdrCapabilities;
 
 import androidx.preference.PreferenceManager;
 
+import org.lineageos.settings.nrsa.NrSaUtils;
+
 import org.lineageos.settings.R;
 import org.lineageos.settings.dirac.DiracUtils;
 import org.lineageos.settings.display.DcDimmingUtils;
@@ -138,6 +140,9 @@ public class BootCompletedReceiver extends BroadcastReceiver implements KcalCont
 
         // Display Color Profile (IDisplayFeature)
         DisplayColorUtils.restoreOnBoot(context);
+
+        // 5G SA per-SIM switch
+        NrSaUtils.restore(context);
 
         // Override HDR types to enable Dolby Vision
         final DisplayManager dm = context.getSystemService(DisplayManager.class);
