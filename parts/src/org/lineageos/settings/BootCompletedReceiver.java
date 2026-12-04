@@ -108,8 +108,10 @@ public class BootCompletedReceiver extends BroadcastReceiver implements KcalCont
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
 
         // DC Dimming
-        boolean dcDimmingEnabled = prefs.getBoolean(DcDimmingUtils.DC_DIMMING_ENABLE_KEY, false);
-        FileUtils.writeLine(DcDimmingUtils.DC_DIMMING_NODE, dcDimmingEnabled ? "1" : "0");
+        if (DcDimmingUtils.isSupported()) {
+            boolean dcDimmingEnabled = prefs.getBoolean(DcDimmingUtils.DC_DIMMING_ENABLE_KEY, false);
+            DcDimmingUtils.setEnabled(context, dcDimmingEnabled);
+        }
 
         // Auto HBM
         HBMUtils.enableService(context);

@@ -48,14 +48,13 @@ class DcDimmingSettingsActivity : ComponentActivity() {
         setContent {
             HyperMiuixTheme {
                 val context = LocalContext.current
-                val prefs = remember { PreferenceManager.getDefaultSharedPreferences(context) }
-                val supported = remember { FileUtils.fileExists(DcDimmingUtils.DC_DIMMING_NODE) }
+                val supported = remember { DcDimmingUtils.isSupported() }
                 var enabled by remember {
-                    mutableStateOf(prefs.getBoolean(DcDimmingUtils.DC_DIMMING_ENABLE_KEY, false))
+                    mutableStateOf(DcDimmingUtils.isEnabled(context))
                 }
 
                 LaunchedEffect(resumeTick) {
-                    enabled = prefs.getBoolean(DcDimmingUtils.DC_DIMMING_ENABLE_KEY, false)
+                    enabled = DcDimmingUtils.isEnabled(context)
                 }
 
                 HyperScaffold(
@@ -74,21 +73,9 @@ class DcDimmingSettingsActivity : ComponentActivity() {
                                 checked = enabled,
                                 enabled = supported,
                                 onCheckedChange = { newValue ->
-                                    enabled = newValue
-                                    FileUtils.writeLine(DcDimmingUtils.DC_DIMMING_NODE, if (newValue) "1" else "0")
-                                    prefs.edit().putBoolean(DcDimmingUtils.DC_DIMMING_ENABLE_KEY, newValue).apply()
-                                    if (newValue) {
-                                        FileUtils.writeLine(HBMUtils.getHbmNode(), "0")
-                                        prefs.edit().putBoolean(HBMUtils.KEY_HBM, false).apply()
-                                        TileService.requestListeningState(
-                                            context,
-                                            ComponentName(context, HBMModeTileService::class.java),
-                                        )
+                                    if (DcDimmingUtils.setEnabled(context, newValue)) {
+                                        enabled = newValue
                                     }
-                                    TileService.requestListeningState(
-                                        context,
-                                        ComponentName(context, DcDimmingTileService::class.java),
-                                    )
                                 },
                             )
                         }
