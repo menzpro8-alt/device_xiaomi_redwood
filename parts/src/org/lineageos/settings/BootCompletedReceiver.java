@@ -92,7 +92,9 @@ public class BootCompletedReceiver extends BroadcastReceiver implements KcalCont
         }
 
         // Thermal Profiles
-        ThermalUtils.startService(context);
+        // Disabled on boot so mi_thermald stays on thermal-normal.conf (sconfig=0)
+        // and does not override kernel smart charging or throttle fast charging
+        // ThermalUtils.startService(context);
 
         // Per-App-RR
         // Refresh rate service disabled on boot to avoid conflicting with ROM refresh rate settings

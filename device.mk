@@ -537,7 +537,9 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/thermal/mi_thermald/thermal-normal.conf:$(TARGET_COPY_OUT_VENDOR)/etc/thermal-redwood/thermal-normal.conf \
     $(LOCAL_PATH)/configs/thermal/mi_thermald/thermal-india-normal.conf:$(TARGET_COPY_OUT_VENDOR)/etc/thermal-redwood/thermal-india-normal.conf \
     $(LOCAL_PATH)/configs/thermal/mi_thermald/thermal-arvr.conf:$(TARGET_COPY_OUT_VENDOR)/etc/thermal-redwood/thermal-arvr.conf \
-    $(LOCAL_PATH)/configs/thermal/mi_thermald/thermal-india-arvr.conf:$(TARGET_COPY_OUT_VENDOR)/etc/thermal-redwood/thermal-india-arvr.conf
+    $(LOCAL_PATH)/configs/thermal/mi_thermald/thermal-india-arvr.conf:$(TARGET_COPY_OUT_VENDOR)/etc/thermal-redwood/thermal-india-arvr.conf \
+    $(LOCAL_PATH)/configs/thermal/mi_thermald/thermal-arvr.conf:$(TARGET_COPY_OUT_VENDOR)/etc/thermal-arvr.conf \
+    $(LOCAL_PATH)/configs/thermal/mi_thermald/thermal-india-arvr.conf:$(TARGET_COPY_OUT_VENDOR)/etc/thermal-india-arvr.conf
 
 # userdebug: trust the debugging PC's ADB key from the start of boot, so adb
 # works while a boot hangs or loops, before system_server can ask to allow it.

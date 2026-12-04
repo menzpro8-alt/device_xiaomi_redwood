@@ -5,9 +5,9 @@ persist.vendor.btstack.enable.lpa=true
 ro.launcher.blur.appLaunch=0
 ro.sf.blurs_are_expensive=1
 
-# Charging modes from the battery settings: fast charging on by default
-persist.sys.force_fast_charge=1
-persist.sys.smart_charging=0
+# Charging modes from the battery settings: smart charging on by default
+persist.sys.force_fast_charge=0
+persist.sys.smart_charging=1
 
 # Touch game mode from the display settings, off by default
 persist.sys.touch_game_mode=0
