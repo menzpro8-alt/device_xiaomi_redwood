@@ -30,13 +30,6 @@ _redwood_vendorsetup() {
     _redwood_clone "vendor/xiaomi/redwood-miuicamera" \
         "https://github.com/suvojeet-sengupta/android_vendor_xiaomi_redwood-miuicamera.git" "miui-seventeen"
 
-    # Assemble split MiuiCamera.apk immediately on first envsetup pass
-    local miuicam_dir="$rom_root/vendor/xiaomi/redwood-miuicamera/vendor/proprietary/system/priv-app/MiuiCamera"
-    if [ ! -f "$miuicam_dir/MiuiCamera.apk" ] && [ -f "$miuicam_dir/MiuiCamera.apk.part00" ]; then
-        echo "[redwood] Assembling MiuiCamera.apk..."
-        cat "$miuicam_dir"/MiuiCamera.apk.part* > "$miuicam_dir/MiuiCamera.apk"
-    fi
-
     # Kernel sources, devicetrees, and modules (for local kernel builds)
     _redwood_clone "kernel/xiaomi/redwood-6.18-kernel" \
         "https://github.com/menzpro8-alt/redwood-6.18-kernel.git" "6.18.66"
