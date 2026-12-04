@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.HwBinder;
 import android.os.HwParcel;
+import android.os.IBinder;
 import android.os.IHwBinder;
 import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
@@ -183,7 +184,7 @@ public final class NrSaUtils {
             request.writeInt32(0);
             request.writeInt8Vector(msg);
             hook.transact(TRANSACTION_OEM_HOOK_RAW_REQUEST, request, new HwParcel(),
-                    IHwBinder.FLAG_ONEWAY);
+                    IBinder.FLAG_ONEWAY);
         } finally {
             request.releaseTemporaryStorage();
         }
