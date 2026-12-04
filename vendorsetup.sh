@@ -32,7 +32,7 @@ _redwood_vendorsetup() {
 
     # Kernel sources, devicetrees, and modules (for local kernel builds)
     _redwood_clone "kernel/xiaomi/redwood-6.18-kernel" \
-        "https://github.com/menzpro8-alt/redwood-6.18-kernel.git" "main"
+        "https://github.com/menzpro8-alt/redwood-6.18-kernel.git" "6.18.66"
     _redwood_clone "kernel/xiaomi/redwood-6.18-devicetrees" \
         "https://github.com/menzpro8-alt/redwood-6.18-devicetrees.git" "main"
     _redwood_clone "kernel/xiaomi/redwood-6.18-modules" \
