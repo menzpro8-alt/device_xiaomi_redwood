@@ -54,7 +54,7 @@ _redwood_vendorsetup() {
     _redwood_clone "hardware/xiaomi" \
         "https://github.com/LineageOS/android_hardware_xiaomi.git" "lineage-24.0"
     _redwood_clone "hardware/dolby" \
-        "https://github.com/suvojeet-sengupta/hardware_dolby.git" "moto/dolby-dolbyvision"
+        "https://github.com/Fucking-Projekt/hardware_dolby.git" "sony-A17"
     _redwood_clone "packages/apps/DolbyUI" \
         "https://github.com/Fucking-Projekt/packages_apps_DolbyUI.git" "16.0"
     _redwood_clone "hardware/redwood-compat" \
