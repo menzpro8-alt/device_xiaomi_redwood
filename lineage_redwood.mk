@@ -21,6 +21,9 @@ WITH_GMS_COMMS_SUITE := false
 WITH_PIXEL_LAUNCHER := false
 TARGET_USE_GPHOTOS := false
 
+# Disable compressed APEX (.capex) to prevent apexd decompression failures on boot
+PRODUCT_COMPRESSED_APEX := false
+
 # Inherit from redwood device
 $(call inherit-product, device/xiaomi/redwood/device.mk)
 
