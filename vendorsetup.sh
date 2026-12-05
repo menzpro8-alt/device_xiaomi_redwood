@@ -55,6 +55,21 @@ _redwood_vendorsetup() {
         "https://github.com/LineageOS/android_hardware_xiaomi.git" "lineage-24.0"
     _redwood_clone "hardware/dolby" \
         "https://github.com/suvojeet-sengupta/hardware_dolby.git" "moto/dolby-dolbyvision"
+    if [ ! -d "$rom_root/packages/apps/LunarisDolby" ]; then
+        echo "[redwood] Fetching LunarisDolby UI from ziti-resources/hardware_dolby (17)..."
+        local tmp_lunaris
+        tmp_lunaris="$(mktemp -d)"
+        if git clone --depth=1 --filter=blob:none --sparse -b "17" \
+            "https://github.com/ziti-resources/hardware_dolby.git" "$tmp_lunaris" && \
+            git -C "$tmp_lunaris" sparse-checkout set "LunarisDolby" && \
+            [ -d "$tmp_lunaris/LunarisDolby" ]; then
+            mkdir -p "$rom_root/packages/apps"
+            mv "$tmp_lunaris/LunarisDolby" "$rom_root/packages/apps/LunarisDolby"
+        else
+            echo "[redwood] WARNING: Failed to fetch LunarisDolby UI"
+        fi
+        rm -rf "$tmp_lunaris"
+    fi
     _redwood_clone "hardware/redwood-compat" \
         "https://github.com/suvojeet-sengupta/android_hardware_redwood_compat.git" "seventeen"
     _redwood_clone "packages/apps/AxionFx" \
