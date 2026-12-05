@@ -26,7 +26,7 @@ _redwood_vendorsetup() {
 
     # Vendor trees
     _redwood_clone "vendor/xiaomi/redwood" \
-        "https://github.com/menzpro8-alt/vendor_xiaomi_redwood.git" "seventeen"
+        "https://github.com/menzpro8-alt/vendor_xiaomi_redwood.git" "sixteen"
     _redwood_clone "vendor/xiaomi/redwood-miuicamera" \
         "https://github.com/suvojeet-sengupta/android_vendor_xiaomi_redwood-miuicamera.git" "miui-seventeen"
 
