@@ -52,9 +52,9 @@ _redwood_vendorsetup() {
 
     # Hardware & Audio/Music extras
     _redwood_clone "hardware/xiaomi" \
-        "https://github.com/LineageOS/android_hardware_xiaomi.git" "lineage-24.0"
+        "https://github.com/LineageOS/android_hardware_xiaomi.git" "lineage-23.2"
     _redwood_clone "hardware/dolby" \
-        "https://github.com/Fucking-Projekt/hardware_dolby.git" "sony-A17"
+        "https://github.com/Fucking-Projekt/hardware_dolby.git" "sony-1.5"
     _redwood_clone "packages/apps/DolbyUI" \
         "https://github.com/Fucking-Projekt/packages_apps_DolbyUI.git" "16.0"
     _redwood_clone "hardware/redwood-compat" \
@@ -62,7 +62,7 @@ _redwood_vendorsetup() {
     _redwood_clone "packages/apps/AxionFx" \
         "https://github.com/menzpro8-alt/android_packages_apps_AxionFx.git" "lineage-24.0"
     _redwood_clone "external/steam-audio" \
-        "https://github.com/AxionAOSP/android_external_steam-audio.git" "lineage-24.0"
+        "https://github.com/AxionAOSP/android_external_steam-audio.git" "lineage-23.2"
 
     # Allow AxionFx and steam-audio to use libpffft
     if [ -f "$rom_root/external/pffft/Android.bp" ] && ! grep -q "//external/steam-audio" "$rom_root/external/pffft/Android.bp"; then
