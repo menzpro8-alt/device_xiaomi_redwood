@@ -95,7 +95,7 @@ function configure_memory_parameters() {
 echo 0-1 > /dev/cpuset/background/cpus
 echo 0-3 > /dev/cpuset/restricted/cpus
 echo 0-2 > /dev/cpuset/system-background/cpus
-echo 0-6 > /dev/cpuset/foreground/cpus
+echo 0-7 > /dev/cpuset/foreground/cpus
 
 for policy in /sys/devices/system/cpu/cpufreq/policy*; do
 	echo "schedutil" > $policy/scaling_governor

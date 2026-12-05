@@ -23,8 +23,8 @@ on property:sys.boot_completed=1
 on property:vendor.post_boot.parsed=1
     # Setup runtime cpusets
     write /dev/cpuset/top-app/cpus 0-7
-    write /dev/cpuset/foreground/cpus 0-6
-    write /dev/cpuset/foreground_window/cpus 0-6
+    write /dev/cpuset/foreground/cpus 0-7
+    write /dev/cpuset/foreground_window/cpus 0-7
     write /dev/cpuset/background/cpus 0-3
     write /dev/cpuset/system-background/cpus 0-3
     write /dev/cpuset/restricted/cpus 0-3
@@ -37,9 +37,12 @@ on property:vendor.post_boot.parsed=1
     # system-background at or under about 1.5 GHz. A foreground or top-app
     # task on the same core lifts the cap.
     write /dev/cpuctl/top-app/cpu.uclamp.latency_sensitive 1
+    write /dev/cpuctl/top-app/cpu.uclamp.min 10
+    write /dev/cpuctl/foreground/cpu.uclamp.min 5
     write /dev/cpuctl/background/cpu.uclamp.max 20
     write /dev/cpuctl/system-background/cpu.uclamp.max 25
     write /dev/cpuctl/dex2oat/cpu.uclamp.max 60
+    write /proc/sys/kernel/sched_util_clamp_min_rt_default 256
 
     # Setup cpu.shares to throttle background groups
     write /dev/cpuctl/background/cpu.shares 1024
