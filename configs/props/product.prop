@@ -16,6 +16,9 @@ ro.lmk.swap_free_low_percentage=10
 ro.lmk.swap_compression_ratio=3
 ro.lmk.lowmem_min_oom_score=951
 
+# Lunaris
+ro.lunaris.maintainer=Hamid | ゴースト
+
 # MistOS About Phone
 ro.mist.device=redwood
 ro.mist.device.name=POCO X5 Pro 5G

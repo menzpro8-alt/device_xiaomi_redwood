@@ -15,6 +15,12 @@ endif
 TARGET_INCLUDES_OEM_App := false
 TARGET_INCLUDES_DolbyVision := true
 
+# Lunaris flags
+WITH_GMS := true
+WITH_GMS_COMMS_SUITE := false
+WITH_PIXEL_LAUNCHER := false
+TARGET_USE_GPHOTOS := false
+
 # Inherit from redwood device
 $(call inherit-product, device/xiaomi/redwood/device.mk)
 
