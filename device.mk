@@ -211,6 +211,10 @@ $(call inherit-product, hardware/dolby/dolby.mk)
 PRODUCT_PACKAGES += \
     LunarisDolby
 
+# hardware/redwood-compat already provides libcodec2_hidl_shim
+PRODUCT_SOURCE_ROOT_DIRS += \
+    -hardware/dolby/shim
+
 # AxionFX (app + AIDL & legacy audio effect backends)
 $(call inherit-product, packages/apps/AxionFx/config.mk)
 
