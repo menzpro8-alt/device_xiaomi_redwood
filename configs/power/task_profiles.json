@@ -3,6 +3,30 @@
     {
       "Name": "SCHED_QOS_NONE",
       "Actions": []
+    },
+    {
+      "Name": "SFMainPolicy",
+      "Actions": [
+        {
+          "Name": "JoinCgroup",
+          "Params": {
+            "Controller": "cpuset",
+            "Path": "surfaceflinger"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "SFRenderEnginePolicy",
+      "Actions": [
+        {
+          "Name": "JoinCgroup",
+          "Params": {
+            "Controller": "cpuset",
+            "Path": "surfaceflinger"
+          }
+        }
+      ]
     }
   ],
   "AggregateProfiles": [
