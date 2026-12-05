@@ -68,13 +68,16 @@ function configure_memory_parameters() {
 	ProductName=`getprop ro.product.name`
 
 	configure_read_ahead_kb_values
-	# Reclaim anon into zram as readily as file pages, so app code
-	# and libraries stay cached instead of being read back from UFS
-	echo 100 > /proc/sys/vm/swappiness
+	# Actively reclaim cold anon pages into fast LZ4 ZRAM (MGLRU supports 0-200)
+	# so physical RAM stays light and app code/libraries stay cached.
+	echo 150 > /proc/sys/vm/swappiness
 
 	# GKI has no extra_free_kbytes, so wsf is what wakes kswapd early.
-	# 1 left only an 8 MB gap and app launches fell into direct reclaim.
-	echo 200 > /proc/sys/vm/watermark_scale_factor
+	echo 150 > /proc/sys/vm/watermark_scale_factor
+
+	# Keep background dirty writeback smooth without I/O spikes
+	echo 5 > /proc/sys/vm/dirty_background_ratio
+	echo 20 > /proc/sys/vm/dirty_ratio
 
 	MemTotalStr=`cat /proc/meminfo | grep MemTotal`
 	MemTotal=${MemTotalStr:16:8}

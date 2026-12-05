@@ -12,6 +12,11 @@ persist.sys.disable_rescue=true
 persist.sys.fuse.passthrough.enable=true
 
 # LMK tuning
+ro.lmk.use_psi=true
+ro.lmk.psi_partial_stall_ms=70
+ro.lmk.psi_complete_stall_ms=700
+ro.lmk.kill_heaviest_task=true
+ro.lmk.kill_timeout_ms=100
 ro.lmk.swap_free_low_percentage=10
 ro.lmk.swap_compression_ratio=3
 ro.lmk.lowmem_min_oom_score=951
