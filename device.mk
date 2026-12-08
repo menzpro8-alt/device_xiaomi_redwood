@@ -632,3 +632,6 @@ PRODUCT_COPY_FILES += \
 # WiFi firmware symlinks
 PRODUCT_PACKAGES += \
     firmware_WCNSS_qcom_cfg.ini_symlink
+
+# Inherit holi vendor (Oplus AIDL / Xiaomi HIDL-AIDL / FaceHAL)
+$(call inherit-product-if-exists, vendor/mivendor/holi/holi-vendor.mk)
