@@ -47,10 +47,10 @@ vendor_dlkm                                             /vendor_dlkm           e
 vendor_dlkm                                             /vendor_dlkm           ext4    ro,barrier=1,discard                                 wait,slotselect,logical,first_stage_mount
 odm                                                     /odm                   erofs   ro                                                   wait,slotselect,logical,first_stage_mount
 odm                                                     /odm                   ext4    ro,barrier=1,discard                                 wait,slotselect,logical,first_stage_mount
-mi_ext                                                  /mnt/vendor/mi_ext     erofs   ro                                                   wait,slotselect,logical,first_stage_mount
-mi_ext                                                  /mnt/vendor/mi_ext     ext4    ro,barrier=1,discard                                 wait,slotselect,logical,first_stage_mount
-mi_product                                              /mi_product            erofs   ro                                                   wait,slotselect,logical,first_stage_mount
-mi_product                                              /mi_product            ext4    ro,barrier=1,discard                                 wait,slotselect,logical,first_stage_mount
+mi_ext                                                  /mnt/vendor/mi_ext     erofs   ro                                                   wait,slotselect,logical,first_stage_mount,nofail
+mi_ext                                                  /mnt/vendor/mi_ext     ext4    ro,barrier=1,discard                                 wait,slotselect,logical,first_stage_mount,nofail
+mi_product                                              /mi_product            erofs   ro                                                   wait,slotselect,logical,first_stage_mount,nofail
+mi_product                                              /mi_product            ext4    ro,barrier=1,discard                                 wait,slotselect,logical,first_stage_mount,nofail
 overlay                                                 /product/app           overlay ro,lowerdir=/mi_ext/product/app/:/product/app/       check,nofail
 overlay                                                 /product/priv-app      overlay ro,lowerdir=/mi_ext/product/priv-app/:/product/priv-app/ check,nofail
 overlay                                                 /product/etc/permissions overlay ro,lowerdir=/mi_ext/product/etc/permissions/:/product/etc/permissions/ check,nofail
