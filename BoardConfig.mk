@@ -127,6 +127,7 @@ BOARD_KERNEL_CMDLINE += deferred_probe_timeout=30 fw_devlink.sync_state=timeout
 # 6.18 checks netlink messages against allowxperm rules the 6.12-era vendor
 # policy doesn't have; fall back to nlmsg_read/nlmsg_write for those
 BOARD_KERNEL_CMDLINE += redwood.nlmsg_legacy
+BOARD_KERNEL_CMDLINE += mi_thermal.smart_charge=1
 
 # Kernel Pre-compiled
 TARGET_NO_KERNEL_OVERRIDE := true
