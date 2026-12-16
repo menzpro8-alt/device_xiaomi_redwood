@@ -1,0 +1,10 @@
+java_library {
+    name: "penguin-glass",
+    installable: true,
+    device_specific: true,
+    sdk_version: "current",
+    srcs: ["src/**/*.java"],
+    dex_preopt: {
+        enabled: false,
+    },
+}

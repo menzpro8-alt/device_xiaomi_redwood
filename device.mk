@@ -478,6 +478,7 @@ PRODUCT_PACKAGES += \
 
 # Shim
 PRODUCT_PACKAGES += \
+	libbase_shim \
 	libmisightjson_shim
 
 PRODUCT_COPY_FILES += \
@@ -629,7 +630,8 @@ PRODUCT_COPY_FILES += \
 
 # WiFi firmware symlinks
 PRODUCT_PACKAGES += \
-    firmware_WCNSS_qcom_cfg.ini_symlink
+    firmware_WCNSS_qcom_cfg.ini_symlink \
+    penguin-glass
 
 # Inherit holi vendor (Oplus AIDL / Xiaomi HIDL-AIDL / FaceHAL)
 $(call inherit-product-if-exists, vendor/mivendor/holi/holi-vendor.mk)
