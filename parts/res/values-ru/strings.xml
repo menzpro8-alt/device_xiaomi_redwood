@@ -165,4 +165,29 @@
     <string name="display_color_disclaimer_title">Примечание о совместимости</string>
     <string name="display_color_disclaimer_summary">Эта функция использует аппаратный HAL Xiaomi DisplayFeature и предназначена в основном для прошивок на базе AOSP. В ColorOS или HyperOS встроенный движок экрана может перезаписывать или игнорировать эти профили. Не совмещайте с пресетами KCAL при искажении цветов.</string>
     <string name="display_color_unavailable">HAL Xiaomi DisplayFeature недоступен на этом устройстве.</string>
+
+    <string name="action_apply">Применить</string>
+    <string name="action_reset">Сброс</string>
+    <string name="app_language_title">Язык приложения</string>
+    <string name="app_language_system_default">По умолчанию (система)</string>
+    <string name="app_language_partial_note">Из-за ограниченного числа участников переведены не все строки.</string>
+    <string name="about_title">О приложении</string>
+    <string name="about_maintainer_title">Сопровождающий</string>
+    <string name="about_credits_category">Благодарности</string>
+    <string name="about_source_category">Исходный код</string>
+    <string name="about_license_title">Лицензия</string>
+    <string name="about_third_party_licenses">Лицензии сторонних компонентов</string>
+    <string name="about_bg_effect_title">Эффект фона</string>
+    <string name="about_bg_effect_variant">Вариант эффекта</string>
+    <string name="about_bg_effect_dynamic">Динамический фон</string>
+    <string name="about_bg_effect_fullscreen">Полноэкранный фон</string>
+    <string name="about_spec_device">Устройство</string>
+    <string name="about_spec_battery">Батарея</string>
+    <string name="about_spec_cpu">CPU</string>
+    <string name="about_spec_ram">RAM</string>
+    <string name="about_spec_resolution">Разрешение</string>
+    <string name="about_spec_screen">Экран</string>
+    <string name="about_spec_camera">Камера</string>
+    <string name="about_spec_camera_front">Фронт. %s</string>
+    <string name="about_spec_camera_rear">Осн. %s</string>
 </resources>

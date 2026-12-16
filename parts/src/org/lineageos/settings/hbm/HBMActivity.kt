@@ -20,7 +20,7 @@ import android.content.ComponentName
 import android.os.Bundle
 import android.provider.Settings
 import android.service.quicksettings.TileService
-import androidx.activity.ComponentActivity
+import org.lineageos.settings.ui.BaseHyperActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -47,7 +47,7 @@ import org.lineageos.settings.ui.HyperSmallTitle
 import org.lineageos.settings.ui.HyperSwitchPreference
 import org.lineageos.settings.utils.FileUtils
 
-class HBMActivity : ComponentActivity() {
+class HBMActivity : BaseHyperActivity() {
 
     private var resumeTick by mutableIntStateOf(0)
 

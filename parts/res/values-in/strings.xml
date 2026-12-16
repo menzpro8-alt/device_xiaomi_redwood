@@ -163,4 +163,28 @@ Jika speaker tersumbat parah, jalankan fitur ini 2-5 kali sambil menggoyangkan p
     <string name="display_color_disclaimer_title">Catatan kompatibilitas</string>
     <string name="display_color_disclaimer_summary">Fitur ini menggunakan HAL DisplayFeature bawaan Xiaomi dan ditujukan terutama untuk ROM berbasis AOSP. Di ColorOS atau HyperOS, engine warna bawaan ROM mungkin menimpa atau membuat profil ini tidak berfungsi. Hindari menggabungkannya dengan preset KCAL jika warna terlihat aneh.</string>
     <string name="display_color_unavailable">HAL Xiaomi DisplayFeature tidak tersedia di perangkat ini.</string>
+
+    <string name="action_apply">Terapkan</string>
+    <string name="action_reset">Reset</string>
+    <string name="app_language_title">Bahasa aplikasi</string>
+    <string name="app_language_system_default">Default sistem</string>
+    <string name="app_language_partial_note">Tidak semua teks diterjemahkan karena keterbatasan kontributor.</string>
+    <string name="about_title">Tentang</string>
+    <string name="about_credits_category">Terimakasih kepada</string>
+    <string name="about_source_category">Kode Sumber</string>
+    <string name="about_license_title">Lisensi</string>
+    <string name="about_third_party_licenses">Lisensi pihak ketiga</string>
+    <string name="about_bg_effect_title">Efek Latar Belakang</string>
+    <string name="about_bg_effect_variant">Varian Efek</string>
+    <string name="about_bg_effect_dynamic">Latar Belakang Dinamis</string>
+    <string name="about_bg_effect_fullscreen">Latar Belakang Layar Penuh</string>
+    <string name="about_spec_device">Perangkat</string>
+    <string name="about_spec_battery">Baterai</string>
+    <string name="about_spec_cpu">CPU</string>
+    <string name="about_spec_ram">RAM</string>
+    <string name="about_spec_resolution">Resolusi</string>
+    <string name="about_spec_screen">Layar</string>
+    <string name="about_spec_camera">Kamera</string>
+    <string name="about_spec_camera_front">Depan %s</string>
+    <string name="about_spec_camera_rear">Belakang %s</string>
 </resources>

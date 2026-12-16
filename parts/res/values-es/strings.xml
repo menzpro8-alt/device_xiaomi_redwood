@@ -168,4 +168,29 @@
     <string name="display_color_disclaimer_title">Nota de compatibilidad</string>
     <string name="display_color_disclaimer_summary">Esta función usa el HAL DisplayFeature de Xiaomi y está pensada principalmente para ROMs basadas en AOSP. En ColorOS o HyperOS, el motor de pantalla de la ROM puede sobrescribir o ignorar estos perfiles. Evita combinarla con KCAL si los colores se ven anormales.</string>
     <string name="display_color_unavailable">Xiaomi DisplayFeature HAL no está disponible en este dispositivo.</string>
+
+    <string name="action_apply">Aplicar</string>
+    <string name="action_reset">Restablecer</string>
+    <string name="app_language_title">Idioma de la aplicación</string>
+    <string name="app_language_system_default">Predeterminado del sistema</string>
+    <string name="app_language_partial_note">No todos los textos están traducidos debido a la falta de colaboradores.</string>
+    <string name="about_title">Acerca de</string>
+    <string name="about_maintainer_title">Responsable</string>
+    <string name="about_credits_category">Gracias a</string>
+    <string name="about_source_category">Código fuente</string>
+    <string name="about_license_title">Licencia</string>
+    <string name="about_third_party_licenses">Licencias de terceros</string>
+    <string name="about_bg_effect_title">Efecto de fondo</string>
+    <string name="about_bg_effect_variant">Variante del efecto</string>
+    <string name="about_bg_effect_dynamic">Fondo dinámico</string>
+    <string name="about_bg_effect_fullscreen">Fondo a pantalla completa</string>
+    <string name="about_spec_device">Dispositivo</string>
+    <string name="about_spec_battery">Batería</string>
+    <string name="about_spec_cpu">CPU</string>
+    <string name="about_spec_ram">RAM</string>
+    <string name="about_spec_resolution">Resolución</string>
+    <string name="about_spec_screen">Pantalla</string>
+    <string name="about_spec_camera">Cámara</string>
+    <string name="about_spec_camera_front">Frontal %s</string>
+    <string name="about_spec_camera_rear">Trasera %s</string>
 </resources>

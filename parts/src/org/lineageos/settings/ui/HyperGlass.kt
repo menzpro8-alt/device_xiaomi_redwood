@@ -28,13 +28,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.RenderEffect as ComposeRenderEffect
 
 /**
@@ -56,10 +64,13 @@ fun rememberHyperBackdropState(): HyperBackdropState {
 fun Modifier.hyperBackdropSource(
     state: HyperBackdropState,
     backgroundColor: Color = Color.Unspecified,
+    redrawSignal: () -> Int = { 0 },
 ): Modifier =
     this
         .onGloballyPositioned { state.coordinates = it }
         .drawWithContent {
+            @Suppress("UNUSED_VARIABLE")
+            val trigger = redrawSignal()
             state.graphicsLayer.record {
                 if (backgroundColor != Color.Unspecified) {
                     drawRect(backgroundColor)
@@ -248,4 +259,257 @@ fun createMiuixGlassRenderEffect(
             null
         }
     }
+}
+
+private const val TOP_BAR_FADE_AGSL = """
+uniform shader child;
+uniform float in_height;
+uniform float in_fadeStart;
+uniform float in_fadeEnd;
+
+half4 main(float2 fragCoord) {
+    half4 color = child.eval(fragCoord);
+    float t = clamp(fragCoord.y / max(in_height, 1.0), 0.0, 1.0);
+    float span = max(in_fadeEnd - in_fadeStart, 0.001);
+    float u = clamp((t - in_fadeStart) / span, 0.0, 1.0);
+    float fade = 1.0 - u * u * u * (u * (u * 6.0 - 15.0) + 10.0);
+    return half4(float4(color) * fade);
+}
+"""
+
+fun createTopBarProgressiveBlurEffect(
+    heightPx: Float,
+    blurRadiusPx: Float,
+    fadeStart: Float = 0.45f,
+    fadeEnd: Float = 1.0f,
+): ComposeRenderEffect? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+    if (heightPx <= 1f || blurRadiusPx <= 0.5f) return null
+    return try {
+        val blurEffect = RenderEffect.createBlurEffect(
+            blurRadiusPx,
+            blurRadiusPx,
+            Shader.TileMode.CLAMP,
+        )
+        val fadeShader = RuntimeShader(TOP_BAR_FADE_AGSL).apply {
+            setFloatUniform("in_height", heightPx)
+            setFloatUniform("in_fadeStart", fadeStart)
+            setFloatUniform("in_fadeEnd", fadeEnd)
+        }
+        val fadeEffect = RenderEffect.createRuntimeShaderEffect(fadeShader, "child")
+        RenderEffect.createChainEffect(fadeEffect, blurEffect).asComposeRenderEffect()
+    } catch (_: Throwable) {
+        try {
+            RenderEffect.createBlurEffect(
+                blurRadiusPx,
+                blurRadiusPx,
+                Shader.TileMode.CLAMP,
+            ).asComposeRenderEffect()
+        } catch (_: Throwable) {
+            null
+        }
+    }
+}
+
+/**
+ * Port of Miuix AboutPage's 3-layer logo text blend shader:
+ * - Dark:  ColorDodge(0xE6A1A1A1) -> LinearLight(0x4DE6E6E6) -> Lab(0xFF1AF500)
+ * - Light: ColorBurn(0xCC4A4A4A)  -> LinearLight(0xFF4F4F4F) -> Lab(0xFF1AF200)
+ */
+private const val ABOUT_LOGO_BLEND_AGSL = """
+uniform shader child;
+uniform float in_isDark;
+
+float blendColorBurnCh(float base, float blend) {
+    return (blend <= 0.0) ? 0.0 : max(1.0 - ((1.0 - base) / blend), 0.0);
+}
+
+float3 blendColorBurn(float3 base, float3 blend, float opacity) {
+    float3 res = float3(
+        blendColorBurnCh(base.r, blend.r),
+        blendColorBurnCh(base.g, blend.g),
+        blendColorBurnCh(base.b, blend.b)
+    );
+    return res * opacity + base * (1.0 - opacity);
+}
+
+float blendColorDodgeCh(float base, float blend) {
+    return (blend >= 1.0) ? 1.0 : min(base / (1.0 - blend), 1.0);
+}
+
+float3 blendColorDodge(float3 base, float3 blend, float opacity) {
+    float3 res = float3(
+        blendColorDodgeCh(base.r, blend.r),
+        blendColorDodgeCh(base.g, blend.g),
+        blendColorDodgeCh(base.b, blend.b)
+    );
+    return res * opacity + base * (1.0 - opacity);
+}
+
+float blendLinearLightCh(float base, float blend) {
+    return (blend < 0.5)
+        ? max(base + 2.0 * blend - 1.0, 0.0)
+        : min(base + 2.0 * (blend - 0.5), 1.0);
+}
+
+float3 blendLinearLight(float3 base, float3 blend, float opacity) {
+    float3 res = float3(
+        blendLinearLightCh(base.r, blend.r),
+        blendLinearLightCh(base.g, blend.g),
+        blendLinearLightCh(base.b, blend.b)
+    );
+    return res * opacity + base * (1.0 - opacity);
+}
+
+float3 rgb2xyz(float3 c) {
+    c.r = c.r > 0.04045 ? pow((c.r + 0.055) / 1.055, 2.4) : c.r / 12.92;
+    c.g = c.g > 0.04045 ? pow((c.g + 0.055) / 1.055, 2.4) : c.g / 12.92;
+    c.b = c.b > 0.04045 ? pow((c.b + 0.055) / 1.055, 2.4) : c.b / 12.92;
+    c *= 100.0;
+    return float3(
+        c.r * 0.4124 + c.g * 0.3576 + c.b * 0.1805,
+        c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722,
+        c.r * 0.0193 + c.g * 0.1192 + c.b * 0.9505
+    );
+}
+
+float3 xyz2lab(float3 c) {
+    float3 w = float3(95.047, 100.0, 108.883);
+    c /= w;
+    c.x = c.x > 0.008856 ? pow(c.x, 1.0 / 3.0) : 7.787 * c.x + 16.0 / 116.0;
+    c.y = c.y > 0.008856 ? pow(c.y, 1.0 / 3.0) : 7.787 * c.y + 16.0 / 116.0;
+    c.z = c.z > 0.008856 ? pow(c.z, 1.0 / 3.0) : 7.787 * c.z + 16.0 / 116.0;
+    return float3(116.0 * c.y - 16.0, 500.0 * (c.x - c.y), 200.0 * (c.y - c.z));
+}
+
+float3 lab2xyz(float3 lab) {
+    float y = (lab.x + 16.0) / 116.0;
+    float x = lab.y / 500.0 + y;
+    float z = y - lab.z / 200.0;
+    y = pow(y, 3.0) > 0.008856 ? pow(y, 3.0) : (y - 16.0 / 116.0) / 7.787;
+    x = pow(x, 3.0) > 0.008856 ? pow(x, 3.0) : (x - 16.0 / 116.0) / 7.787;
+    z = pow(z, 3.0) > 0.008856 ? pow(z, 3.0) : (z - 16.0 / 116.0) / 7.787;
+    float3 w = float3(95.047, 100.0, 108.883);
+    return float3(x * w.x, y * w.y, z * w.z);
+}
+
+float3 xyz2rgb(float3 xyz) {
+    xyz /= 100.0;
+    float r = xyz.x *  3.2406 + xyz.y * -1.5372 + xyz.z * -0.4986;
+    float g = xyz.x * -0.9689 + xyz.y *  1.8758 + xyz.z *  0.0415;
+    float b = xyz.x *  0.0557 + xyz.y * -0.2040 + xyz.z *  1.0570;
+    r = r > 0.0031308 ? 1.055 * pow(r, 1.0 / 2.4) - 0.055 : 12.92 * r;
+    g = g > 0.0031308 ? 1.055 * pow(g, 1.0 / 2.4) - 0.055 : 12.92 * g;
+    b = b > 0.0031308 ? 1.055 * pow(b, 1.0 / 2.4) - 0.055 : 12.92 * b;
+    return float3(clamp(r, 0.0, 1.0), clamp(g, 0.0, 1.0), clamp(b, 0.0, 1.0));
+}
+
+float3 applyLabRange(float3 rgb, float m, float n) {
+    float3 lab = xyz2lab(rgb2xyz(rgb));
+    lab.r = (n - m) * lab.r + m * 100.0;
+    return xyz2rgb(lab2xyz(lab));
+}
+
+half4 main(float2 fragCoord) {
+    half4 src = child.eval(fragCoord);
+    float a = float(src.a);
+    float3 c = (a > 0.004)
+        ? clamp(float3(src.rgb) / a, 0.0, 1.0)
+        : ((in_isDark > 0.5) ? float3(0.08) : float3(0.95));
+
+    if (in_isDark > 0.5) {
+        // ColorDodge(0xE6A1A1A1) -> LinearLight(0x4DE6E6E6) -> Lab(0xFF1AF500)
+        c = blendColorDodge(c, float3(0.63137), 0.90196);
+        c = blendLinearLight(c, float3(0.90196), 0.30196);
+        c = applyLabRange(c, 0.10196, 0.96078);
+    } else {
+        // ColorBurn(0xCC4A4A4A) -> LinearLight(0xFF4F4F4F) -> Lab(0xFF1AF200)
+        c = blendColorBurn(c, float3(0.29020), 0.80000);
+        c = blendLinearLight(c, float3(0.30980), 1.00000);
+        c = applyLabRange(c, 0.10196, 0.94902);
+    }
+
+    return half4(half3(clamp(c, 0.0, 1.0)), half(1.0));
+}
+"""
+
+fun createAboutLogoBlendRenderEffect(
+    blurRadiusPx: Float,
+    isDark: Boolean,
+): ComposeRenderEffect? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+    if (blurRadiusPx <= 0.5f) return null
+    return try {
+        val blurEffect = RenderEffect.createBlurEffect(
+            blurRadiusPx,
+            blurRadiusPx,
+            Shader.TileMode.CLAMP,
+        )
+        val shader = RuntimeShader(ABOUT_LOGO_BLEND_AGSL).apply {
+            setFloatUniform("in_isDark", if (isDark) 1f else 0f)
+        }
+        val blendEffect = RenderEffect.createRuntimeShaderEffect(shader, "child")
+        RenderEffect.createChainEffect(blendEffect, blurEffect).asComposeRenderEffect()
+    } catch (_: Throwable) {
+        null
+    }
+}
+
+/**
+ * Applies Miuix AboutPage's foreground blur + ColorDodge/ColorBurn + LinearLight + Lab blend
+ * masked to the composable's glyph alpha via [BlendMode.DstIn].
+ */
+@Composable
+fun Modifier.hyperAboutTextBlend(
+    backdrop: HyperBackdropState,
+    isDark: Boolean,
+    redrawSignal: () -> Int,
+    blurRadius: Dp = 28.dp,
+    enabled: Boolean = true,
+): Modifier {
+    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return this
+    val density = LocalDensity.current
+    val blurRadiusPx = with(density) { blurRadius.toPx() }
+    val renderEffect = remember(blurRadiusPx, isDark) {
+        createAboutLogoBlendRenderEffect(blurRadiusPx = blurRadiusPx, isDark = isDark)
+    } ?: return this
+
+    val backdropLayer = rememberGraphicsLayer()
+    val maskLayer = rememberGraphicsLayer()
+    var textCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+
+    return this
+        .onGloballyPositioned { textCoords = it }
+        .graphicsLayer {
+            compositingStrategy = CompositingStrategy.Offscreen
+        }
+        .drawWithContent {
+            @Suppress("UNUSED_VARIABLE")
+            val trigger = redrawSignal()
+            val srcCoords = backdrop.coordinates?.takeIf { it.isAttached } ?: run {
+                drawContent()
+                return@drawWithContent
+            }
+            val dstCoords = textCoords?.takeIf { it.isAttached } ?: run {
+                drawContent()
+                return@drawWithContent
+            }
+            val offset = dstCoords.positionInWindow() - srcCoords.positionInWindow()
+            backdropLayer.renderEffect = renderEffect
+            backdropLayer.clip = true
+            backdropLayer.record {
+                withTransform({
+                    translate(left = -offset.x, top = -offset.y)
+                }) {
+                    drawLayer(backdrop.graphicsLayer)
+                }
+            }
+            drawLayer(backdropLayer)
+
+            maskLayer.blendMode = BlendMode.DstIn
+            maskLayer.record {
+                this@drawWithContent.drawContent()
+            }
+            drawLayer(maskLayer)
+        }
 }

@@ -24,7 +24,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import androidx.activity.ComponentActivity
+import org.lineageos.settings.ui.BaseHyperActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -42,7 +42,7 @@ import org.lineageos.settings.ui.HyperScaffold
 import org.lineageos.settings.ui.HyperSwitchPreference
 import java.io.IOException
 
-class ClearSpeakerActivity : ComponentActivity() {
+class ClearSpeakerActivity : BaseHyperActivity() {
 
     private var audioManager: AudioManager? = null
     private var mediaPlayer: MediaPlayer? = null

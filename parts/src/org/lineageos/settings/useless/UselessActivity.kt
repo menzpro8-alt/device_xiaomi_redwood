@@ -21,7 +21,7 @@ import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.util.Log
-import androidx.activity.ComponentActivity
+import org.lineageos.settings.ui.BaseHyperActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +39,7 @@ import org.lineageos.settings.ui.HyperSmallTitle
 import org.lineageos.settings.ui.HyperSwitchPreference
 import java.util.Random
 
-class UselessActivity : ComponentActivity() {
+class UselessActivity : BaseHyperActivity() {
 
     private val random = Random()
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -47,6 +47,7 @@ class UselessActivity : ComponentActivity() {
     private var audioManager: AudioManager? = null
     private var mediaPlayer: MediaPlayer? = null
     private var originalVolume = -1
+    private var originalBrightness: Float? = null
 
     private val vibrationPatterns = arrayOf(
         longArrayOf(0, 100, 100, 100),
@@ -186,6 +187,7 @@ class UselessActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         mainHandler.removeCallbacksAndMessages(null)
+        restoreOriginalBrightness()
         cleanupMediaPlayer()
         restoreOriginalVolume()
     }
@@ -225,17 +227,25 @@ class UselessActivity : ComponentActivity() {
             val maxVol = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
             am.setStreamVolume(AudioManager.STREAM_MUSIC, maxVol, 0)
 
-            val player = MediaPlayer.create(this, R.raw.useless_sound)
-            if (player == null) {
+            val afd = resources.openRawResourceFd(R.raw.useless_sound)
+            if (afd == null) {
                 restoreOriginalVolume()
                 return
             }
-            player.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build(),
-            )
+            val player = MediaPlayer()
+            mediaPlayer = player
+            try {
+                player.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build(),
+                )
+                player.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                player.prepare()
+            } finally {
+                afd.close()
+            }
             player.setOnCompletionListener {
                 cleanupMediaPlayer()
                 restoreOriginalVolume()
@@ -245,7 +255,6 @@ class UselessActivity : ComponentActivity() {
                 restoreOriginalVolume()
                 true
             }
-            mediaPlayer = player
             player.start()
         } catch (e: Exception) {
             Log.e("UselessActivity", "Error playing sound", e)
@@ -272,21 +281,34 @@ class UselessActivity : ComponentActivity() {
         }
     }
 
-    private fun performScreenFlicker() {
+    private fun restoreOriginalBrightness() {
+        val orig = originalBrightness ?: return
         val w = window ?: return
         val params = w.attributes
-        val origBrightness = params.screenBrightness
+        params.screenBrightness = orig
+        w.attributes = params
+        originalBrightness = null
+    }
+
+    private fun performScreenFlicker() {
+        val w = window ?: return
+        mainHandler.removeCallbacksAndMessages(null)
+        val params = w.attributes
+        if (originalBrightness == null) {
+            originalBrightness = params.screenBrightness
+        }
         val dim = Runnable {
-            params.screenBrightness = 0.1f
-            w.attributes = params
+            val p = w.attributes
+            p.screenBrightness = 0.1f
+            w.attributes = p
         }
         val bright = Runnable {
-            params.screenBrightness = 1.0f
-            w.attributes = params
+            val p = w.attributes
+            p.screenBrightness = 1.0f
+            w.attributes = p
         }
         val restore = Runnable {
-            params.screenBrightness = origBrightness
-            w.attributes = params
+            restoreOriginalBrightness()
         }
         mainHandler.post(dim)
         mainHandler.postDelayed(bright, 100)

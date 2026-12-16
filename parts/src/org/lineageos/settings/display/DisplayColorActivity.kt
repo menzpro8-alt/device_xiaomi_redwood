@@ -17,7 +17,7 @@
 package org.lineageos.settings.display
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import org.lineageos.settings.ui.BaseHyperActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -42,7 +42,7 @@ import org.lineageos.settings.ui.HyperScaffold
 import org.lineageos.settings.ui.HyperSingleChoiceDialog
 import org.lineageos.settings.ui.HyperSwitchPreference
 
-class DisplayColorActivity : ComponentActivity() {
+class DisplayColorActivity : BaseHyperActivity() {
 
     private var resumeTick by mutableIntStateOf(0)
 

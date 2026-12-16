@@ -19,7 +19,7 @@ package org.lineageos.settings.kcal
 import android.content.Context
 import android.os.Bundle
 import android.provider.Settings
-import androidx.activity.ComponentActivity
+import org.lineageos.settings.ui.BaseHyperActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -58,7 +58,7 @@ import org.lineageos.settings.ui.HyperSmallTitle
 import org.lineageos.settings.ui.HyperSwitchPreference
 import org.lineageos.settings.utils.FileUtils
 
-class KcalSettingsActivity : ComponentActivity() {
+class KcalSettingsActivity : BaseHyperActivity() {
 
     private var resumeTick by mutableIntStateOf(0)
 

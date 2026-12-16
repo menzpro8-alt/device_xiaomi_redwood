@@ -328,4 +328,56 @@
     <string name="nr_sa_footer">Turning on 5G SA also turns on calls over 5G (VoNR) for that SIM. On Airtel it also writes the IMS settings VoNR needs, which take effect after a restart. The setting is applied again at every boot.</string>
     <string name="nr_sa_restart">Restart the phone to finish turning on calls over 5G</string>
 
+    <string name="liquid_glass_title">Liquid Glass</string>
+    <string name="liquid_glass_summary">Refractive glass effect for app navigation bars</string>
+    <string name="liquid_glass_enable_title">Enable Liquid Glass</string>
+    <string name="liquid_glass_appearance_section">Appearance</string>
+    <string name="liquid_glass_blur_title">Blur</string>
+    <string name="liquid_glass_tint_title">Tint</string>
+    <string name="liquid_glass_frost_title">Frost</string>
+    <string name="liquid_glass_highlight_title">Highlight</string>
+    <string name="liquid_glass_refraction_title">Refraction</string>
+    <string name="liquid_glass_reset_defaults">Reset to defaults</string>
+    <string name="liquid_glass_apps_section">Applications</string>
+    <string name="liquid_glass_mode_inline">Inline</string>
+    <string name="liquid_glass_mode_floating">Floating</string>
+
+
+    <string name="action_apply">Apply</string>
+    <string name="action_reset">Reset</string>
+    <string name="app_language_title">App language</string>
+    <string name="app_language_system_default">System default</string>
+    <string name="app_language_partial_note">Not all strings are translated due to limited contributors.</string>
+    <string name="brand_prefix_redmi">Redmi</string>
+    <string name="about_title">About</string>
+    <string name="about_app_title" translatable="false">XiaomiParts</string>
+    <string name="about_maintainer_title">Maintainer</string>
+    <string name="about_credits_category">Thanks to</string>
+    <string name="about_source_category">Source Code</string>
+    <string name="about_source_device_tree" translatable="false">Device Tree</string>
+    <string name="about_source_vendor_tree" translatable="false">Vendor Tree</string>
+    <string name="about_source_kernel_tree" translatable="false">Kernel Tree</string>
+    <string name="about_license_title">License</string>
+    <string name="about_third_party_licenses">Third-party licenses</string>
+    <string name="about_social_github" translatable="false">GitHub</string>
+    <string name="about_social_telegram" translatable="false">Telegram</string>
+    <string name="about_social_coolapk">CoolApk</string>
+    <string name="about_bg_effect_title">Background Effect</string>
+    <string name="about_bg_effect_variant">Effect Variant</string>
+    <string name="about_bg_effect_dynamic">Dynamic Background</string>
+    <string name="about_bg_effect_fullscreen">Full Screen Background</string>
+    <string name="about_spec_device">Device</string>
+    <string name="about_spec_battery">Battery</string>
+    <string name="about_spec_cpu">CPU</string>
+    <string name="about_spec_ram">RAM</string>
+    <string name="about_spec_resolution">Resolution</string>
+    <string name="about_spec_screen">Screen</string>
+    <string name="about_spec_camera">Camera</string>
+    <string name="about_spec_camera_front">Front %s</string>
+    <string name="about_spec_camera_rear">Rear %s</string>
+    <string name="about_spec_cpu_sm7325">Snapdragon 778G 5G</string>
+    <string name="config_spec_battery" translatable="false">5000mAh</string>
+    <string name="config_spec_screen" translatable="false">6.67″AMOLED</string>
+    <string name="config_spec_camera_front" translatable="false">16MP</string>
+    <string name="config_spec_camera_rear" translatable="false">108MP+8MP+2MP</string>
 </resources>

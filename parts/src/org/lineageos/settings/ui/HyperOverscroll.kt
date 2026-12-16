@@ -102,10 +102,15 @@ private class HyperSpringEngine {
     private var targetPos: Double = 0.0
     private var initialPos: Double = 0.0
     private var initialVelocity: Double = 0.0
+    private var hasLeftOrigin: Boolean = false
 
     private fun isAtEquilibrium(): Boolean {
         if (initialPos < targetPos && currentPos > targetPos) return true
         if (initialPos <= targetPos || currentPos >= targetPos) {
+            if (initialPos == targetPos && initialVelocity != 0.0) {
+                if (sign(initialVelocity) != sign(currentPos) && hasLeftOrigin) return true
+                if (!hasLeftOrigin && abs(velocity) > 5.0) return false
+            }
             return (initialPos == targetPos && sign(initialVelocity) != sign(currentPos)) ||
                 abs(currentPos - targetPos) < 1.0
         }
@@ -118,6 +123,7 @@ private class HyperSpringEngine {
         targetPos = targetValue.toDouble()
         velocity = initialVel.toDouble()
         initialVelocity = initialVel.toDouble()
+        hasLeftOrigin = abs(currentPos - targetPos) >= 1.0
 
         springOperator = HyperSpringOperator(
             HyperSpringMath.CRITICAL_DAMPING_RATIO,
@@ -137,6 +143,9 @@ private class HyperSpringEngine {
         )
         velocity = operator.updateVelocity(velocity, dt, currentPos, targetPos)
         currentPos += dt * velocity
+        if (!hasLeftOrigin && abs(currentPos - targetPos) >= 1.0) {
+            hasLeftOrigin = true
+        }
         if (isAtEquilibrium()) {
             currentPos = targetPos
             velocity = 0.0
@@ -221,7 +230,6 @@ fun Modifier.hyperOverScrollVertical(): Modifier {
                 val dy = available.y
                 if (dy == 0f || !stateHolder.gestureActive) return Offset.Zero
 
-                // If currently overscrolled and user drags back toward 0, unwind synchronously
                 if (offset != 0f && sign(dy) != sign(offset)) {
                     stateHolder.animationJob?.cancel()
                     val range = stateHolder.scrollRange.coerceAtLeast(1f)
@@ -277,7 +285,6 @@ fun Modifier.hyperOverScrollVertical(): Modifier {
                     startSpringAnimation(initialVelocity = 0f)
                     return available
                 } else if (abs(vy) > 150f) {
-                    // Single continuous critically-damped spring bounce from boundary fling velocity
                     startSpringAnimation(initialVelocity = vy * 0.45f)
                     return available
                 }
@@ -302,7 +309,6 @@ fun Modifier.hyperOverScrollVertical(): Modifier {
                     } else if (!anyPressed && stateHolder.gestureActive &&
                         stateHolder.animationJob?.isActive != true && abs(offset) > 1f
                     ) {
-                        // Finger lifted without fling velocity — settle smoothly
                         startSpringAnimation(initialVelocity = 0f)
                     }
                     stateHolder.gestureActive = anyPressed

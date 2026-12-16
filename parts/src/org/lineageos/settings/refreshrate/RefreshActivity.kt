@@ -17,7 +17,7 @@
 package org.lineageos.settings.refreshrate
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import org.lineageos.settings.ui.BaseHyperActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -26,7 +26,7 @@ import org.lineageos.settings.R
 import org.lineageos.settings.ui.HyperMiuixTheme
 import org.lineageos.settings.ui.HyperPerAppListScreen
 
-class RefreshActivity : ComponentActivity() {
+class RefreshActivity : BaseHyperActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -28,6 +28,7 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:icon="@mipmap/ic_launcher"
@@ -303,6 +304,21 @@
         <activity
             android:name=".display.DisplayColorActivity"
             android:label="@string/display_color_title"
+            android:exported="false" />
+
+        <activity
+            android:name=".glass.LiquidGlassActivity"
+            android:label="@string/liquid_glass_title"
+            android:exported="false" />
+
+        <activity
+            android:name=".about.AboutActivity"
+            android:label="@string/about_title"
+            android:exported="false" />
+
+        <activity
+            android:name=".about.LicensesActivity"
+            android:label="@string/about_third_party_licenses"
             android:exported="false" />
 
     </application>

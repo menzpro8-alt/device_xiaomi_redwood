@@ -118,8 +118,10 @@ data class HyperTypography(
     val body: TextStyle = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Normal, lineHeight = 21.sp),
 )
 
+private val DefaultHyperTypography = HyperTypography()
+
 val LocalHyperColors = staticCompositionLocalOf { HyperLightColors }
-val LocalHyperTypography = staticCompositionLocalOf { HyperTypography() }
+val LocalHyperTypography = staticCompositionLocalOf { DefaultHyperTypography }
 
 object HyperTheme {
     val colors: HyperColors
@@ -152,7 +154,7 @@ fun HyperMiuixTheme(
 
     CompositionLocalProvider(
         LocalHyperColors provides colors,
-        LocalHyperTypography provides HyperTypography(),
+        LocalHyperTypography provides DefaultHyperTypography,
         LocalOverscrollConfiguration provides null,
         content = content,
     )

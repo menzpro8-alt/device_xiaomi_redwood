@@ -40,7 +40,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -86,22 +85,24 @@ fun HyperPerAppListScreen(
     getStateForPackage: (String) -> Int,
     onSelectState: (String, Int) -> Unit,
     onBack: () -> Unit,
+    headerContent: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val colors = HyperTheme.colors
     var apps by remember { mutableStateOf<List<HyperAppEntry>>(emptyList()) }
+    var stateMap by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedApp by remember { mutableStateOf<HyperAppEntry?>(null) }
-    var refreshTick by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
-        apps = withContext(Dispatchers.IO) {
+        val (loadedApps, loadedStates) = withContext(Dispatchers.IO) {
             val pm = context.packageManager
             val launcherIntent = Intent(Intent.ACTION_MAIN).apply {
                 addCategory(Intent.CATEGORY_LAUNCHER)
             }
             val seen = HashSet<String>()
             val result = ArrayList<HyperAppEntry>()
+            val states = HashMap<String, Int>()
             for (ri in pm.queryIntentActivities(launcherIntent, 0)) {
                 val pkg = ri.activityInfo?.packageName ?: continue
                 if (!seen.add(pkg)) continue
@@ -117,10 +118,13 @@ fun HyperPerAppListScreen(
                     null
                 }
                 result.add(HyperAppEntry(pkg, label, icon))
+                states[pkg] = getStateForPackage(pkg).coerceIn(0, modeLabels.lastIndex)
             }
             result.sortBy { it.label.lowercase() }
-            result
+            result to states
         }
+        apps = loadedApps
+        stateMap = loadedStates
     }
 
     val filteredApps = remember(apps, searchQuery) {
@@ -139,6 +143,12 @@ fun HyperPerAppListScreen(
         subtitle = subtitle,
         onBack = onBack,
     ) {
+        if (headerContent != null) {
+            item(key = "header_content") {
+                headerContent()
+                Spacer(modifier = Modifier.height(10.dp))
+            }
+        }
         item(key = "search_bar") {
             Box(
                 modifier = Modifier
@@ -171,9 +181,7 @@ fun HyperPerAppListScreen(
             items = filteredApps,
             key = { _, item -> item.packageName },
         ) { index, app ->
-            @Suppress("UNUSED_VARIABLE")
-            val tick = refreshTick
-            val state = getStateForPackage(app.packageName).coerceIn(0, modeLabels.lastIndex)
+            val state = (stateMap[app.packageName] ?: 0).coerceIn(0, modeLabels.lastIndex)
             val isFirst = index == 0
             val isLast = index == filteredApps.lastIndex
             val shape = RoundedCornerShape(
@@ -255,14 +263,14 @@ fun HyperPerAppListScreen(
     }
 
     selectedApp?.let { app ->
-        val currentState = getStateForPackage(app.packageName).coerceIn(0, modeLabels.lastIndex)
+        val currentState = (stateMap[app.packageName] ?: 0).coerceIn(0, modeLabels.lastIndex)
         HyperSingleChoiceDialog(
             title = app.label,
             options = modeLabels,
             selectedIndex = currentState,
             onSelect = { newState ->
                 onSelectState(app.packageName, newState)
-                refreshTick++
+                stateMap = stateMap + (app.packageName to newState.coerceIn(0, modeLabels.lastIndex))
             },
             onDismiss = { selectedApp = null },
         )

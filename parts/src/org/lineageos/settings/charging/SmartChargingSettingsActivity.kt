@@ -18,7 +18,7 @@ package org.lineageos.settings.charging
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import org.lineageos.settings.ui.BaseHyperActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -42,7 +42,7 @@ import org.lineageos.settings.ui.HyperSliderPreference
 import org.lineageos.settings.ui.HyperSmallTitle
 import org.lineageos.settings.ui.HyperSwitchPreference
 
-class SmartChargingSettingsActivity : ComponentActivity() {
+class SmartChargingSettingsActivity : BaseHyperActivity() {
 
     private var resumeTick by mutableIntStateOf(0)
 

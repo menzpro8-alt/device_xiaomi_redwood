@@ -19,7 +19,7 @@ package org.lineageos.settings.display
 import android.content.ComponentName
 import android.os.Bundle
 import android.service.quicksettings.TileService
-import androidx.activity.ComponentActivity
+import org.lineageos.settings.ui.BaseHyperActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,7 +39,7 @@ import org.lineageos.settings.ui.HyperScaffold
 import org.lineageos.settings.ui.HyperSwitchPreference
 import org.lineageos.settings.utils.FileUtils
 
-class DcDimmingSettingsActivity : ComponentActivity() {
+class DcDimmingSettingsActivity : BaseHyperActivity() {
 
     private var resumeTick by mutableIntStateOf(0)
 

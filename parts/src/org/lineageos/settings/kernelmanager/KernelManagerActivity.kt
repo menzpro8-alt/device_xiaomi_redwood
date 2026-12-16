@@ -13,7 +13,7 @@ package org.lineageos.settings.kernelmanager
 
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.ComponentActivity
+import org.lineageos.settings.ui.BaseHyperActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -41,7 +41,7 @@ import org.lineageos.settings.ui.HyperScaffold
 import org.lineageos.settings.ui.HyperSingleChoiceDialog
 import org.lineageos.settings.ui.HyperSmallTitle
 
-class KernelManagerActivity : ComponentActivity() {
+class KernelManagerActivity : BaseHyperActivity() {
 
     private fun formatMhz(khz: String?): String {
         val value = khz?.trim()?.toIntOrNull() ?: 0

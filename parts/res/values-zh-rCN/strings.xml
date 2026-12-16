@@ -170,4 +170,32 @@
     <string name="display_color_disclaimer_title">兼容性提示</string>
     <string name="display_color_disclaimer_summary">此功能通过 Xiaomi 硬件 DisplayFeature HAL 实现，主要面向 AOSP 类 ROM。在 ColorOS 或 HyperOS 上，系统自带的色彩引擎可能会覆盖或忽略此设置。如与 KCAL 同时使用导致偏色，请关闭其中一项。</string>
     <string name="display_color_unavailable">此设备不支持 Xiaomi DisplayFeature HAL。</string>
+
+    <string name="action_apply">应用</string>
+    <string name="action_reset">重置</string>
+    <string name="app_language_title">应用语言</string>
+    <string name="app_language_system_default">跟随系统</string>
+    <string name="app_language_partial_note">由于贡献者有限，并非所有文本都已完成翻译。</string>
+    <string name="brand_prefix_redmi">红米</string>
+    <string name="about_title">关于</string>
+    <string name="about_maintainer_title">维护者</string>
+    <string name="about_credits_category">致谢</string>
+    <string name="about_source_category">源代码</string>
+    <string name="about_license_title">许可证</string>
+    <string name="about_third_party_licenses">第三方开源许可</string>
+    <string name="about_social_coolapk">酷安</string>
+    <string name="about_bg_effect_title">背景效果</string>
+    <string name="about_bg_effect_variant">效果风格</string>
+    <string name="about_bg_effect_dynamic">动态背景</string>
+    <string name="about_bg_effect_fullscreen">全屏背景</string>
+    <string name="about_spec_device">设备</string>
+    <string name="about_spec_battery">电池</string>
+    <string name="about_spec_cpu">CPU</string>
+    <string name="about_spec_ram">RAM</string>
+    <string name="about_spec_resolution">分辨率</string>
+    <string name="about_spec_screen">屏幕</string>
+    <string name="about_spec_camera">相机</string>
+    <string name="about_spec_camera_front">前置 %s</string>
+    <string name="about_spec_camera_rear">后置 %s</string>
+    <string name="about_spec_cpu_sm7325">骁龙 778G 5G</string>
 </resources>

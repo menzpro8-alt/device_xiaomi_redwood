@@ -24,7 +24,6 @@ public final class RomUtils {
     private static final String PROP_MIUI = "ro.miui.ui.version.name";
 
     private RomUtils() {
-        // Utility class
     }
 
     public static boolean isOplusRom() {

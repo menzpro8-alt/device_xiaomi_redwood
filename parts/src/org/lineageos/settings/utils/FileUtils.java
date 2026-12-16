@@ -70,11 +70,15 @@ public final class FileUtils {
      * @return true on success, false on failure
      */
     public static boolean writeLine(String fileName, String value) {
+        if (fileName == null || value == null) {
+            return false;
+        }
         BufferedWriter writer = null;
 
         try {
             writer = new BufferedWriter(new FileWriter(fileName));
             writer.write(value);
+            writer.flush();
         } catch (FileNotFoundException e) {
             Log.w(TAG, "No such file " + fileName + " for writing", e);
             return false;
@@ -160,56 +164,22 @@ public final class FileUtils {
    }
 
     public static void setValue(String path, int value) {
-        if (path == null || !isFileWritable(path)) {
-            return;
-        }
-        FileOutputStream fos = null;
-        try {
-            fos = new FileOutputStream(new File(path));
-            fos.write(Integer.toString(value).getBytes());
-            fos.flush();
-        } catch (IOException e) {
-            e.printStackTrace();
-        } finally {
-            if (fos != null) {
-                try { fos.close(); } catch (IOException ignored) {}
-            }
-        }
+        setValue(path, Integer.toString(value));
     }
 
     public static void setValue(String path, boolean value) {
-        if (path == null || !isFileWritable(path)) {
-            return;
-        }
-        FileOutputStream fos = null;
-        try {
-            fos = new FileOutputStream(new File(path));
-            fos.write((value ? "1" : "0").getBytes());
-            fos.flush();
-        } catch (IOException e) {
-            e.printStackTrace();
-        } finally {
-            if (fos != null) {
-                try { fos.close(); } catch (IOException ignored) {}
-            }
-        }
+        setValue(path, value ? "1" : "0");
     }
 
     public static void setValue(String path, String value) {
-        if (path == null || !isFileWritable(path)) {
+        if (path == null || value == null || !isFileWritable(path)) {
             return;
         }
-        FileOutputStream fos = null;
-        try {
-            fos = new FileOutputStream(new File(path));
+        try (FileOutputStream fos = new FileOutputStream(new File(path))) {
             fos.write(value.getBytes());
             fos.flush();
         } catch (IOException e) {
-            e.printStackTrace();
-        } finally {
-            if (fos != null) {
-                try { fos.close(); } catch (IOException ignored) {}
-            }
+            Log.e(TAG, "Could not write to file " + path, e);
         }
     }
 
