@@ -12,6 +12,7 @@ WITH_ADB_INSECURE := true
 endif
 
 WITH_GMS := true
+TARGET_USES_PICO_GAPPS := true
 TARGET_ENABLE_BLUR := true
 TARGET_SUPPORTS_QUICK_TAP := true
 TARGET_HAS_UDFPS := false
@@ -42,11 +43,17 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
     DeviceName=$(PRODUCT_SYSTEM_DEVICE) \
     DeviceProduct=$(PRODUCT_SYSTEM_NAME)
 
-# Replace Google Messages / Contacts / Files / Photos / Phone with the
-# lightweight non-GApps apps (Messaging, Contacts, DocumentsUI, Glimpse, Dialer)
 PRODUCT_PACKAGES += \
     Contacts \
+    DeskClock \
     Dialer \
     DocumentsUI \
+    Etar \
+    ExactCalculator \
     Glimpse \
-    messaging
+    Jelly \
+    LatinIME \
+    Launcher3QuickStep \
+    messaging \
+    Recorder \
+    Twelve
