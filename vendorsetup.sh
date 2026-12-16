@@ -26,9 +26,11 @@ _redwood_vendorsetup() {
 
     # Vendor trees
     _redwood_clone "vendor/xiaomi/redwood" \
-        "https://github.com/menzpro8-alt/vendor_xiaomi_redwood.git" "seventeen"
+        "https://github.com/menzpro8-alt/vendor_xiaomi_redwood.git" "coloros"
     _redwood_clone "vendor/xiaomi/redwood-miuicamera" \
         "https://github.com/suvojeet-sengupta/android_vendor_xiaomi_redwood-miuicamera.git" "miui-seventeen"
+    _redwood_clone "vendor/mivendor/holi" \
+        "https://github.com/rimaki5/android_vendor_mivendor_holi.git" "yupik"
 
     # Assemble split MiuiCamera.apk immediately on first envsetup pass
     local miuicam_dir="$rom_root/vendor/xiaomi/redwood-miuicamera/vendor/proprietary/system/priv-app/MiuiCamera"

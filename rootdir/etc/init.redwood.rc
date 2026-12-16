@@ -1,8 +1,8 @@
-service vendor.nfc_hal_service /vendor/bin/hw/android.hardware.nfc-service.nxp
+service nqnfc_2_0_hal_service /vendor/bin/hw/vendor.nxp.hardware.nfc@2.0-service
     override
-    class early_hal
+    class hal
     user nfc
-    group nfc drmrpc system
+    group nfc
     disabled
 
 service qti_esepowermanager_service_1_1 /vendor/bin/hw/vendor.qti.esepowermanager@1.1-service
@@ -20,7 +20,7 @@ service secureelement-hal_1_2 /vendor/bin/hw/vendor.qti.secure_element@1.2-servi
     disabled
 
 on property:ro.boot.product.hardware.sku=redwood
-    enable vendor.nfc_hal_service
+    enable nqnfc_2_0_hal_service
     enable qti_esepowermanager_service_1_1
     enable secureelement-hal_1_2
 

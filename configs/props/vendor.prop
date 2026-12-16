@@ -312,3 +312,10 @@ mmd.zram.writeback.nr_tags=31
 
 # Zygote
 zygote.critical_window.minute=10
+
+ro.mi.batt.device=redwood
+ro.product.cert=22101320G
+ro.product.vendor.cert=22101320G
+ro.miui.product.home=com.miui.home
+persist.vendor.dfps.level=120
+sys.displayfeature_hidl=true
