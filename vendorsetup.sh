@@ -70,8 +70,6 @@ _redwood_vendorsetup() {
     if [ -f "$rom_root/external/pffft/Android.bp" ] && ! grep -q "//external/steam-audio" "$rom_root/external/pffft/Android.bp"; then
         sed -i '/"\/\/external\/webrtc:__subpackages__",/i \        "//external/steam-audio",\n        "//packages/apps/AxionFx:__subpackages__",' "$rom_root/external/pffft/Android.bp"
     fi
-    _redwood_clone "packages/apps/ArchiveTune" \
-        "https://github.com/menzpro8-alt/packages_apps_ArchiveTune.git" "main"
 
     unset -f _redwood_clone
 }
