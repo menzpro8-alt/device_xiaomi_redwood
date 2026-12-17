@@ -9,6 +9,10 @@ final class LiquidMotion {
     }
 
     static final class Spring implements Choreographer.FrameCallback {
+        private static final double MIN_DT = 0.001;
+        private static final double MAX_DT = 0.032;
+        private static final double INITIAL_DT = 1.0 / 120.0;
+
         private final double mDamping;
         private final double mNaturalFreq;
         private final double mDampedFreq;
@@ -24,6 +28,7 @@ final class LiquidMotion {
         private float mTarget;
         private boolean mRunning;
         private long mLastFrameNanos;
+        private long mStartNanos;
 
         Spring(float damping, float stiffness, float threshold, Runnable onUpdate,
                 Runnable onEnd) {
@@ -53,6 +58,14 @@ final class LiquidMotion {
             return mValue;
         }
 
+        float getVelocity() {
+            return mVelocity;
+        }
+
+        void setStartValue(float value) {
+            mValue = value;
+        }
+
         void setValue(float value) {
             mValue = value;
         }
@@ -73,7 +86,19 @@ final class LiquidMotion {
             }
             mRunning = true;
             mLastFrameNanos = 0L;
+            mStartNanos = System.nanoTime();
             Choreographer.getInstance().postFrameCallback(this);
+        }
+
+        void skipToEnd() {
+            if (mRunning) {
+                Choreographer.getInstance().removeFrameCallback(this);
+                mRunning = false;
+            }
+            mValue = mTarget;
+            mVelocity = 0f;
+            if (mOnUpdate != null) mOnUpdate.run();
+            if (mOnEnd != null) mOnEnd.run();
         }
 
         void cancel() {
@@ -87,16 +112,16 @@ final class LiquidMotion {
         @Override
         public void doFrame(long frameTimeNanos) {
             if (!mRunning) return;
+            double dt;
             if (mLastFrameNanos == 0L) {
-                mLastFrameNanos = frameTimeNanos;
-                Choreographer.getInstance().postFrameCallback(this);
-                return;
+                long elapsed = frameTimeNanos - mStartNanos;
+                dt = elapsed > 0L ? elapsed / 1e9 : INITIAL_DT;
+            } else {
+                dt = (frameTimeNanos - mLastFrameNanos) / 1e9;
             }
-            double dt = Math.min((frameTimeNanos - mLastFrameNanos) / 1e9, 0.064);
             mLastFrameNanos = frameTimeNanos;
-            if (dt > 0.0) {
-                step(dt);
-            }
+            dt = Math.max(MIN_DT, Math.min(MAX_DT, dt));
+            step(dt);
             if (isAtEquilibrium(mValue, mVelocity)) {
                 mValue = mTarget;
                 mVelocity = 0f;
@@ -156,31 +181,33 @@ final class LiquidMotion {
     private float mTarget = Float.NaN;
     private boolean mReleasePending;
 
-    private float mLastValue = Float.NaN;
-    private long mLastNanos;
-
     private final Spring mValueAnim;
     private final Spring mVelocityAnim;
     private final Spring mPressAnim;
     private final Spring mScaleXAnim;
     private final Spring mScaleYAnim;
+    private final Spring mEdgeBumpAnim;
 
     LiquidMotion(float pressedScale, Listener listener) {
         mPressedScale = pressedScale;
         mListener = listener;
-        mValueAnim = new Spring(1f, 1000f, 0.001f, this::onValueUpdate, this::onValueEnd);
-        mVelocityAnim = new Spring(0.5f, 300f, 0.01f, mListener::onMotion, null);
-        mPressAnim = new Spring(1f, 1000f, 0.001f, mListener::onMotion, null);
-        mScaleXAnim = new Spring(0.6f, 250f, 0.001f, mListener::onMotion, null);
-        mScaleYAnim = new Spring(0.7f, 250f, 0.001f, mListener::onMotion, null);
-        mValueAnim.setValue(Float.NaN);
-        mScaleXAnim.setValue(1f);
-        mScaleYAnim.setValue(1f);
+        mValueAnim = new Spring(0.66f, 400f, 0.001f, this::onValueUpdate, this::onValueEnd);
+        mVelocityAnim = new Spring(0.72f, 280f, 0.01f, mListener::onMotion, null);
+        mPressAnim = new Spring(0.60f, 480f, 0.001f, mListener::onMotion, null);
+        mScaleXAnim = new Spring(0.58f, 440f, 0.001f, mListener::onMotion, null);
+        mScaleYAnim = new Spring(0.62f, 460f, 0.001f, mListener::onMotion, null);
+        mEdgeBumpAnim = new Spring(0.58f, 420f, 0.05f, mListener::onMotion, null);
+        mValueAnim.setStartValue(Float.NaN);
+        mScaleXAnim.setStartValue(1f);
+        mScaleYAnim.setStartValue(1f);
+        mEdgeBumpAnim.setStartValue(0f);
     }
 
     private void onValueUpdate() {
+        float span = Math.max(mMax, 1f);
+        mVelocityAnim.animateToFinalPosition(mValueAnim.getVelocity() / span);
+        checkRelease();
         mListener.onMotion();
-        onValueChanged(mValueAnim.getValue());
     }
 
     private void onValueEnd() {
@@ -205,7 +232,7 @@ final class LiquidMotion {
     }
 
     float press() {
-        return mPressAnim.getValue();
+        return Math.max(0f, mPressAnim.getValue());
     }
 
     float scaleX() {
@@ -216,11 +243,32 @@ final class LiquidMotion {
         return mScaleYAnim.getValue();
     }
 
+    float edgeBump() {
+        return mEdgeBumpAnim.getValue();
+    }
+
+    void setEdgeBump(float target) {
+        mEdgeBumpAnim.animateToFinalPosition(target);
+    }
+
+    float stretchX() {
+        float speed = Math.min(0.28f, Math.abs(mVelocityAnim.getValue()) / 8.5f);
+        return mScaleXAnim.getValue() * (1f + speed * 0.95f);
+    }
+
+    float stretchY() {
+        float speed = Math.min(0.28f, Math.abs(mVelocityAnim.getValue()) / 8.5f);
+        return mScaleYAnim.getValue() * (1f - speed * 0.32f);
+    }
+
     void snapTo(float value) {
         mValueAnim.cancel();
+        mVelocityAnim.cancel();
+        mVelocityAnim.setStartValue(0f);
+        mEdgeBumpAnim.cancel();
+        mEdgeBumpAnim.setStartValue(0f);
         mTarget = clamp(value);
-        mValueAnim.setValue(mTarget);
-        mLastValue = mTarget;
+        mValueAnim.setStartValue(mTarget);
         mListener.onMotion();
     }
 
@@ -232,6 +280,7 @@ final class LiquidMotion {
     }
 
     void release() {
+        mEdgeBumpAnim.animateToFinalPosition(0f);
         mReleasePending = true;
         checkRelease();
     }
@@ -263,21 +312,6 @@ final class LiquidMotion {
         release();
     }
 
-    private void onValueChanged(float value) {
-        long now = System.nanoTime();
-        if (!Float.isNaN(mLastValue) && mLastNanos != 0) {
-            float seconds = (now - mLastNanos) / 1e9f;
-            if (seconds > 0f) {
-                float span = Math.max(mMax, 1e-6f);
-                mVelocityAnim.cancel();
-                mVelocityAnim.setValue((value - mLastValue) / seconds / span);
-            }
-        }
-        mLastValue = value;
-        mLastNanos = now;
-        checkRelease();
-    }
-
     private float clamp(float value) {
         return Math.max(0f, Math.min(mMax, value));
     }
@@ -288,5 +322,6 @@ final class LiquidMotion {
         mPressAnim.cancel();
         mScaleXAnim.cancel();
         mScaleYAnim.cancel();
+        mEdgeBumpAnim.cancel();
     }
 }

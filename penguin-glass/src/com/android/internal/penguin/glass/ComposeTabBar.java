@@ -16,21 +16,45 @@ import android.graphics.RenderNode;
 import android.graphics.RuntimeShader;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
+import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityNodeProvider;
 
 import java.lang.reflect.Method;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.function.LongToIntFunction;
 
 final class ComposeTabBar {
     private static final float SIDE_MARGIN_DP = 20f;
     private static final float VERTICAL_INSET_DP = 2f;
+    private static final float MIN_CAPSULE_HEIGHT_DP = 56f;
+    private static final float MAX_CAPSULE_HEIGHT_DP = 64f;
+    private static final float MAX_EDGE_BUMP_DP = 9f;
     private static final int MAX_NODES = 400;
+    private static final long UPDATE_INTERVAL_MS = 250L;
+    private static final int MAX_MISSES = 5;
+    private static final long RETRY_DELAY_MS = 250L;
     private static Method sUpdateDisplayList;
     private static Method sGetChildId;
     private static Method sGetVirtualDescendantId;
+    private static volatile Function<View, RenderNode> sUpdateDisplayListBridge;
+    private static volatile BiFunction<AccessibilityNodeInfo, Integer, Long> sGetChildIdBridge;
+    private static volatile LongToIntFunction sGetVirtualDescendantIdBridge;
+
+    static void initBridge(
+            Function<View, RenderNode> updateDisplayList,
+            BiFunction<AccessibilityNodeInfo, Integer, Long> getChildId,
+            LongToIntFunction getVirtualDescendantId) {
+        sUpdateDisplayListBridge = updateDisplayList;
+        sGetChildIdBridge = getChildId;
+        sGetVirtualDescendantIdBridge = getVirtualDescendantId;
+    }
 
     static {
         try {
@@ -43,6 +67,14 @@ final class ComposeTabBar {
     }
 
     private static RenderNode updateDisplayList(View view) {
+        Function<View, RenderNode> bridge = sUpdateDisplayListBridge;
+        if (bridge != null) {
+            try {
+                return bridge.apply(view);
+            } catch (RuntimeException e) {
+                return null;
+            }
+        }
         if (sUpdateDisplayList == null) return null;
         try {
             return (RenderNode) sUpdateDisplayList.invoke(view);
@@ -52,6 +84,17 @@ final class ComposeTabBar {
     }
 
     private static int childVirtualId(AccessibilityNodeInfo node, int index) {
+        BiFunction<AccessibilityNodeInfo, Integer, Long> getChildId = sGetChildIdBridge;
+        LongToIntFunction getVirtualId = sGetVirtualDescendantIdBridge;
+        if (getChildId != null && getVirtualId != null) {
+            try {
+                Long childId = getChildId.apply(node, index);
+                if (childId == null) return Integer.MIN_VALUE;
+                return getVirtualId.applyAsInt(childId);
+            } catch (RuntimeException e) {
+                return Integer.MIN_VALUE;
+            }
+        }
         if (sGetChildId == null || sGetVirtualDescendantId == null) return Integer.MIN_VALUE;
         try {
             long childId = (Long) sGetChildId.invoke(node, index);
@@ -91,14 +134,26 @@ final class ComposeTabBar {
     private int mOriginalHeight;
     private int mBaseHeight;
     private boolean mOwned;
+    private boolean mMoved;
+    private float mDownX;
+    private final float mTouchSlop;
     private int mSelected = -1;
-    private final LiquidMotion mMotion = new LiquidMotion(78f / 56f, () -> mMask.invalidateSelf());
+    private long mLastUpdateMs;
+    private int mLastHostW;
+    private int mLastHostH;
+    private boolean mSelectionDirty;
+    private int mMissCount;
+    private boolean mRetryPending;
+    private boolean mRemoved;
+    private final Runnable mRetry = this::runRetry;
+    private final LiquidMotion mMotion = new LiquidMotion(82f / 56f, () -> mMask.invalidateSelf());
 
     private ComposeTabBar(View view, int barId, Rect bar, int[] tabIds, boolean floatOver) {
         mView = view;
         mBarId = barId;
         mTabIds = tabIds;
         mDensity = view.getResources().getDisplayMetrics().density;
+        mTouchSlop = ViewConfiguration.get(view.getContext()).getScaledTouchSlop();
         mStyle = GlassStyle.read(view.getContext());
         mBar.set(bar);
         mHost = view.getParent() instanceof ViewGroup g ? g : null;
@@ -130,6 +185,10 @@ final class ComposeTabBar {
     }
 
     void remove() {
+        if (mRemoved) return;
+        mRemoved = true;
+        mRetryPending = false;
+        mView.removeCallbacks(mRetry);
         mMotion.cancel();
         if (mHost != null) mHost.getOverlay().remove(mMask);
         if (mFloat) setHeight(mOriginalHeight);
@@ -138,49 +197,119 @@ final class ComposeTabBar {
     boolean onTouch(MotionEvent ev) {
         if (!mFloat) return false;
         RectF capsule = mMask.mCapsuleInWindow;
+        int count = mTabIds.length;
         switch (ev.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 mOwned = !capsule.isEmpty() && capsule.contains(ev.getX(), ev.getY());
-                if (mOwned && mSelected >= 0) mMotion.pressDown();
+                mMoved = false;
+                mDownX = ev.getX();
+                if (mOwned && mSelected >= 0 && count > 0) {
+                    mMotion.setEdgeBump(0f);
+                    mMotion.pressDown();
+                    mMotion.updateValue(indexAt(ev.getX(), capsule, count));
+                }
                 return mOwned;
+            case MotionEvent.ACTION_MOVE:
+                if (!mOwned) return false;
+                if (!mMoved && Math.abs(ev.getX() - mDownX) > mTouchSlop) mMoved = true;
+                if (mMoved && mSelected >= 0 && count > 0) {
+                    mMotion.updateValue(continuousIndexAt(ev.getX(), capsule, count));
+                    mMotion.setEdgeBump(edgeBumpFor(ev.getX(), capsule, count));
+                }
+                return true;
             case MotionEvent.ACTION_UP:
                 if (!mOwned) return false;
                 mOwned = false;
-                int count = mTabIds.length;
-                if (count > 0 && capsule.contains(ev.getX(), ev.getY())) {
-                    int index = (int) ((ev.getX() - capsule.left) / capsule.width() * count);
+                if (count > 0 && (mMoved || capsule.contains(ev.getX(), ev.getY()))) {
+                    int index = mMoved ? Math.round(mMotion.target())
+                            : (int) indexAt(ev.getX(), capsule, count);
                     index = Math.max(0, Math.min(count - 1, index));
-                    if (mView.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) {
-                        index = count - 1 - index;
-                    }
                     AccessibilityNodeProvider provider = mView.getAccessibilityNodeProvider();
                     if (provider != null) {
                         provider.performAction(mTabIds[index],
                                 AccessibilityNodeInfo.ACTION_CLICK, null);
                     }
-                    if (mSelected >= 0 && index != mSelected) {
+                    if (mSelected >= 0) {
                         mSelected = index;
-                        mMotion.animateToValue(index);
+                        mMotion.updateValue(index);
                     }
+                } else if (mSelected >= 0) {
+                    mMotion.updateValue(mSelected);
                 }
                 mMotion.release();
+                mSelectionDirty = true;
                 return true;
             case MotionEvent.ACTION_CANCEL:
                 boolean owned = mOwned;
                 mOwned = false;
-                if (owned) mMotion.release();
+                if (owned) {
+                    if (mSelected >= 0) mMotion.updateValue(mSelected);
+                    mMotion.release();
+                }
                 return owned;
             default:
                 return mOwned;
         }
     }
 
+    private float indexAt(float x, RectF capsule, int count) {
+        float inner = 4f * mDensity;
+        float tab = Math.max(1f, (capsule.width() - 2f * inner) / count);
+        float index = (float) Math.floor((x - capsule.left - inner) / tab);
+        if (mView.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) index = count - 1 - index;
+        return Math.max(0f, Math.min(count - 1, index));
+    }
+
+    private float continuousIndexAt(float x, RectF capsule, int count) {
+        float inner = 4f * mDensity;
+        float tab = Math.max(1f, (capsule.width() - 2f * inner) / count);
+        float index = (x - capsule.left - inner) / tab - 0.5f;
+        if (mView.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) index = count - 1 - index;
+        return Math.max(0f, Math.min(count - 1, index));
+    }
+
+    private float edgeBumpFor(float x, RectF capsule, int count) {
+        if (count < 2) return 0f;
+        float inner = 4f * mDensity;
+        float tab = Math.max(1f, (capsule.width() - 2f * inner) / count);
+        float raw = (x - capsule.left - inner) / tab - 0.5f;
+        float max = count - 1;
+        float excess;
+        if (raw < 0f) {
+            excess = raw;
+        } else if (raw > max) {
+            excess = raw - max;
+        } else {
+            return 0f;
+        }
+        return (float) (Math.tanh(excess) * MAX_EDGE_BUMP_DP * mDensity);
+    }
+
     boolean update() {
-        if (mHost == null || mView.getParent() != mHost) return false;
+        if (mRemoved || mHost == null || mView.getParent() != mHost) return false;
+        int hostW = mHost.getWidth();
+        int hostH = mHost.getHeight();
+        if (mMask.getBounds().width() != hostW || mMask.getBounds().height() != hostH) {
+            mMask.setBounds(0, 0, hostW, hostH);
+        }
+        long now = SystemClock.uptimeMillis();
+        if (!mSelectionDirty && hostW == mLastHostW && hostH == mLastHostH
+                && (now - mLastUpdateMs) < UPDATE_INTERVAL_MS) {
+            return true;
+        }
+        mLastUpdateMs = now;
+        mLastHostW = hostW;
+        mLastHostH = hostH;
+        mSelectionDirty = false;
         AccessibilityNodeProvider provider = mView.getAccessibilityNodeProvider();
         if (provider == null) return false;
         AccessibilityNodeInfo node = provider.createAccessibilityNodeInfo(mBarId);
-        if (node == null || (!mFloat && !node.isVisibleToUser())) return false;
+        if (node == null || (!mFloat && !node.isVisibleToUser())) return onTransientMiss();
+        mMissCount = 0;
+        if (mRetryPending) {
+            mRetryPending = false;
+            mView.removeCallbacks(mRetry);
+        }
         Rect live = boundsInView(mView, node);
         if (live.height() > 160 * mDensity || live.width() < mView.getWidth() * 0.9f) {
             return false;
@@ -193,8 +322,10 @@ final class ComposeTabBar {
                 base = Math.min(base, root.getHeight() - sLocation[1]);
             }
             if (base > 0 && base <= mBaseHeight + 4 * mShift) {
-                mBaseHeight = base;
-                setHeight(base + mShift);
+                if (base != mBaseHeight) {
+                    mBaseHeight = base;
+                    setHeight(base + mShift);
+                }
             } else if (base > 0) {
                 return false;
             }
@@ -205,9 +336,23 @@ final class ComposeTabBar {
             mBar.set(bar);
             mMask.invalidateSelf();
         }
-        if (mMask.getBounds().width() != mHost.getWidth()
-                || mMask.getBounds().height() != mHost.getHeight()) {
-            mMask.setBounds(0, 0, mHost.getWidth(), mHost.getHeight());
+        return true;
+    }
+
+    private void runRetry() {
+        mRetryPending = false;
+        if (mRemoved) return;
+        mLastUpdateMs = 0L;
+        if (!mView.isAttachedToWindow() || !update()) {
+            remove();
+        }
+    }
+
+    private boolean onTransientMiss() {
+        if (++mMissCount >= MAX_MISSES) return false;
+        if (!mRetryPending) {
+            mRetryPending = true;
+            mView.postDelayed(mRetry, RETRY_DELAY_MS);
         }
         return true;
     }
@@ -223,7 +368,7 @@ final class ComposeTabBar {
         }
         if (selected < 0 || selected == mSelected) return;
         if (mSelected < 0) mMotion.snapTo(selected);
-        else if (!mOwned) mMotion.animateToValue(selected);
+        else if (!mOwned && Math.round(mMotion.target()) != selected) mMotion.animateToValue(selected);
         mSelected = selected;
         mMask.invalidateSelf();
     }
@@ -235,19 +380,30 @@ final class ComposeTabBar {
                 provider.createAccessibilityNodeInfo(AccessibilityNodeProvider.HOST_VIEW_ID);
         if (root == null) return null;
         float density = view.getResources().getDisplayMetrics().density;
+        WindowInsets insets = view.getRootWindowInsets();
+        View decor = view.getRootView();
+        int navOverlap = 0;
+        if (insets != null && decor != null && decor.getHeight() > 0) {
+            int navBottom = insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
+            if (navBottom > 0) {
+                view.getLocationInWindow(sLocation);
+                navOverlap = Math.max(0, sLocation[1] + view.getHeight() - (decor.getHeight() - navBottom));
+            }
+        }
+        int contentBottom = view.getHeight() - navOverlap;
         int[] budget = {MAX_NODES};
         int[] found = {AccessibilityNodeProvider.HOST_VIEW_ID};
         Rect bar = new Rect();
         java.util.ArrayList<Integer> tabs = new java.util.ArrayList<>();
-        if (!search(view, provider, root, density, budget, found, bar, tabs)) return null;
+        if (!search(view, provider, root, density, contentBottom, budget, found, bar, tabs)) return null;
         int[] tabIds = new int[tabs.size()];
         for (int i = 0; i < tabIds.length; i++) tabIds[i] = tabs.get(i);
         return new ComposeTabBar(view, found[0], bar, tabIds, floatOver);
     }
 
     private static boolean search(View view, AccessibilityNodeProvider provider,
-            AccessibilityNodeInfo node, float density, int[] budget, int[] found, Rect bar,
-            java.util.ArrayList<Integer> tabs) {
+            AccessibilityNodeInfo node, float density, int contentBottom, int[] budget, int[] found,
+            Rect bar, java.util.ArrayList<Integer> tabs) {
         for (int i = 0; i < node.getChildCount() && budget[0] > 0; i++) {
             int id = childVirtualId(node, i);
             if (id == Integer.MIN_VALUE) continue;
@@ -255,25 +411,28 @@ final class ComposeTabBar {
             budget[0]--;
             if (child == null || !child.isVisibleToUser()) continue;
             Rect r = boundsInView(view, child);
-            if (r.bottom < view.getHeight() - 56 * density) continue;
-            if (isBar(view, provider, child, r, density, tabs)) {
+            if (r.bottom < contentBottom - 56 * density) continue;
+            if (isBar(view, provider, child, r, density, contentBottom, tabs)) {
                 found[0] = id;
                 bar.set(r);
                 return true;
             }
-            if (search(view, provider, child, density, budget, found, bar, tabs)) return true;
+            if (search(view, provider, child, density, contentBottom, budget, found, bar, tabs)) {
+                return true;
+            }
         }
         return false;
     }
 
     private static boolean isBar(View view, AccessibilityNodeProvider provider,
-            AccessibilityNodeInfo node, Rect r, float density, java.util.ArrayList<Integer> tabs) {
+            AccessibilityNodeInfo node, Rect r, float density, int contentBottom,
+            java.util.ArrayList<Integer> tabs) {
         tabs.clear();
         int w = view.getWidth();
         if (r.width() < w * 0.9f || r.height() < 40 * density || r.height() > 160 * density) {
             return false;
         }
-        if (r.bottom < view.getHeight() - 120 * density) return false;
+        if (r.bottom < contentBottom - 120 * density) return false;
         int selected = 0;
         int lastRight = Integer.MIN_VALUE / 2;
         for (int i = 0; i < node.getChildCount(); i++) {
@@ -325,6 +484,19 @@ final class ComposeTabBar {
         final RectF mCapsuleInWindow = new RectF();
         private final int[] mHostLocation = new int[2];
 
+        private void setCapsuleBounds(RectF bar, float minTop, float maxBottom) {
+            float side = dp(SIDE_MARGIN_DP);
+            float rawH = Math.max(0f, bar.height() - 2f * dp(VERTICAL_INSET_DP));
+            float targetH = Math.max(dp(MIN_CAPSULE_HEIGHT_DP),
+                    Math.min(dp(MAX_CAPSULE_HEIGHT_DP), rawH));
+            float availH = Math.max(0f, maxBottom - minTop);
+            float capsuleH = Math.min(targetH, availH);
+            float cy = Math.max(minTop + capsuleH / 2f,
+                    Math.min(maxBottom - capsuleH / 2f, bar.centerY()));
+            mCapsule.set(bar.left + side, cy - capsuleH / 2f, bar.right - side,
+                    cy + capsuleH / 2f);
+        }
+
         @Override
         public void draw(Canvas canvas) {
             if (mBar.isEmpty() || !canvas.isHardwareAccelerated()) return;
@@ -336,10 +508,8 @@ final class ComposeTabBar {
             float oy = mView.getTop();
             mBarF.set(mBar);
             mBarF.offset(ox, oy);
-            float side = dp(SIDE_MARGIN_DP);
-            float inset = dp(VERTICAL_INSET_DP);
-            mCapsule.set(mBarF.left + side, mBarF.top + inset, mBarF.right - side,
-                    mBarF.bottom - inset);
+            setCapsuleBounds(mBarF, mBarF.top, mBarF.bottom);
+            if (mCapsule.isEmpty()) return;
             float r = mCapsule.height() / 2f;
             int page = pageColor();
             boolean dark = isDark(page);
@@ -373,11 +543,18 @@ final class ComposeTabBar {
 
         private final RenderNode mGlassNode = new RenderNode("ComposeTabBarGlass");
         private final RenderNode mTabsNode = new RenderNode("ComposeTabBarTabs");
+        private final RenderNode mLensNode = new RenderNode("ComposeTabBarLens");
         private final LiquidGlass mGlass = new LiquidGlass();
+        private final LiquidGlass mLensGlass = new LiquidGlass();
         private final Paint mDot = new Paint();
         private final RectF mSource = new RectF();
         private RuntimeShader mKey;
         private int mGlassKey;
+        private int mKeyShaderHash;
+        private int mLensW;
+        private int mLensH;
+        private int mLensPressKey = -1;
+        private boolean mLensDark;
 
         private void drawFloating(Canvas canvas) {
             float ox = mView.getLeft();
@@ -386,14 +563,13 @@ final class ComposeTabBar {
             mSource.set(mBar.left + ox, sourceTop, mBar.right + ox, sourceTop + mBar.height());
             float barTop = sourceTop - mShift;
             mBarF.set(mSource.left, barTop, mSource.right, barTop + mSource.height());
-            float side = dp(SIDE_MARGIN_DP);
-            float inset = dp(VERTICAL_INSET_DP);
-            mCapsule.set(mBarF.left + side, mBarF.top + inset, mBarF.right - side,
-                    mBarF.bottom - inset);
+            setCapsuleBounds(mBarF, 0f, sourceTop);
             if (mCapsule.isEmpty()) return;
             mHost.getLocationInWindow(mHostLocation);
             mCapsuleInWindow.set(mCapsule);
             mCapsuleInWindow.offset(mHostLocation[0], mHostLocation[1]);
+            float bump = mMotion.edgeBump();
+            if (bump != 0f) mCapsule.offset(bump, 0f);
             float r = mCapsule.height() / 2f;
             boolean dark = isDark(pageColor());
 
@@ -409,19 +585,23 @@ final class ComposeTabBar {
             int w = Math.max(1, Math.round(mCapsule.width()));
             int h = Math.max(1, Math.round(mCapsule.height()));
             int key = (w * 31 + h) * 2 + (dark ? 1 : 0);
-            if (key != mGlassKey) {
+            boolean glassChanged = key != mGlassKey;
+            if (glassChanged) {
                 mGlassKey = key;
                 mGlass.setShape(0f, 0f, w, h, h / 2f)
-                        .setLens(mStyle.lensDepth(mDensity), mStyle.lensDepth(mDensity), 0f)
-                        .setLook(mStyle.blurRadius(mDensity), 1.2f, mStyle.rim(dark),
+                        .setLens(mStyle.lensDepth(mDensity), mStyle.lensDepth(mDensity),
+                                mStyle.dispersion(mDensity))
+                        .setLook(mStyle.blurRadius(mDensity), 1.25f, mStyle.rim(dark),
                                 mStyle.wash(dark));
                 LiquidGlass.setBackdrop(mGlassNode, mGlass.build());
             }
             mGlassNode.setPosition(left, top, left + w, top + h);
-            Canvas g = mGlassNode.beginRecording(w, h);
-            mDot.setColor(0x01000000);
-            g.drawRect(0f, 0f, 1f, 1f, mDot);
-            mGlassNode.endRecording();
+            if (glassChanged || !mGlassNode.hasDisplayList()) {
+                Canvas g = mGlassNode.beginRecording(w, h);
+                mDot.setColor(0x01000000);
+                g.drawRect(0f, 0f, 1f, 1f, mDot);
+                mGlassNode.endRecording();
+            }
             canvas.drawRenderNode(mGlassNode);
 
             float scale = mCapsule.width() / mSource.width();
@@ -435,45 +615,87 @@ final class ComposeTabBar {
             if (rn != null) c.drawRenderNode(rn);
             mTabsNode.endRecording();
             if (mKey == null) mKey = new RuntimeShader(KEY_SHADER);
-            mKey.setFloatUniform("ref", dp(3f), h / 2f);
-            if (mSelected >= 0 && mTabIds.length > 0) {
-                float tab = mSource.width() / mTabIds.length;
-                float iconX = mSource.left + (mSelected + 0.5f) * tab;
-                float x = (iconX - dp(14f) - mSource.centerX()) * scale + mCapsule.centerX() - left;
-                float y = (mSource.top + mSource.height() * 0.35f - mSource.centerY()) * scale
-                        + mCapsule.centerY() - top;
-                mKey.setFloatUniform("indicator", x, y, dp(24f) * scale);
-            } else {
-                mKey.setFloatUniform("indicator", 0f, 0f, 0f);
+            int keyShaderHash = ((w * 31 + h) * 31 + mSelected) * 31 + mTabIds.length;
+            if (keyShaderHash != mKeyShaderHash) {
+                mKeyShaderHash = keyShaderHash;
+                mKey.setFloatUniform("ref", dp(3f), h / 2f);
+                if (mSelected >= 0 && mTabIds.length > 0) {
+                    float tab = mSource.width() / mTabIds.length;
+                    float iconX = mSource.left + (mSelected + 0.5f) * tab;
+                    float x = (iconX - dp(14f) - mSource.centerX()) * scale + mCapsule.centerX()
+                            - left;
+                    float y = (mSource.top + mSource.height() * 0.35f - mSource.centerY()) * scale
+                            + mCapsule.centerY() - top;
+                    mKey.setFloatUniform("indicator", x, y, dp(24f) * scale);
+                } else {
+                    mKey.setFloatUniform("indicator", 0f, 0f, 0f);
+                }
+                mTabsNode.setRenderEffect(RenderEffect.createRuntimeShaderEffect(mKey, "content"));
             }
-            mTabsNode.setRenderEffect(RenderEffect.createRuntimeShaderEffect(mKey, "content"));
             canvas.save();
             canvas.clipPath(mPath);
-            drawPill(canvas, dark);
+            boolean hasPill = drawPill(canvas, dark);
             canvas.drawRenderNode(mTabsNode);
             canvas.restore();
 
             drawRim(canvas, r, dark);
+            if (hasPill) drawLens(canvas, dark);
         }
 
         private final RectF mPill = new RectF();
-        private final Paint mPillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-        private void drawPill(Canvas canvas, boolean dark) {
+        private boolean drawPill(Canvas canvas, boolean dark) {
             float v = mMotion.value();
-            if (mSelected < 0 || Float.isNaN(v) || mTabIds.length == 0) return;
+            if (mSelected < 0 || Float.isNaN(v) || mTabIds.length == 0) return false;
             if (mView.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) {
                 v = mTabIds.length - 1 - v;
             }
             float inner = dp(4f);
             float tab = (mCapsule.width() - 2f * inner) / mTabIds.length;
-            float speed = Math.max(-0.2f, Math.min(0.2f, mMotion.velocity() / 10f));
-            float w = tab * mMotion.scaleX() / (1f - speed * 0.75f);
-            float h = (mCapsule.height() - 2f * inner) * mMotion.scaleY() * (1f - speed * 0.25f);
-            float cx = mCapsule.left + inner + (v + 0.5f) * tab;
+            float bump = mMotion.edgeBump();
+            float norm = Math.min(1f, Math.abs(bump) / Math.max(dp(MAX_EDGE_BUMP_DP), 1f));
+            float w = tab * mMotion.stretchX() * (1f - 0.10f * norm);
+            float h = (mCapsule.height() - 2f * inner) * mMotion.stretchY() * (1f + 0.04f * norm);
+            float cx = mCapsule.left + inner + (v + 0.5f) * tab + bump * 0.2f;
             mPill.set(cx - w / 2f, mCapsule.centerY() - h / 2f, cx + w / 2f,
                     mCapsule.centerY() + h / 2f);
             mStyle.drawNavigator(canvas, mPill, mMotion.press(), dark, mDensity);
+            return true;
+        }
+
+        private void drawLens(Canvas canvas, boolean dark) {
+            float press = mMotion.press();
+            if (press < 0.01f || mPill.isEmpty()) return;
+            int w = Math.max(1, Math.round(mPill.width()));
+            int h = Math.max(1, Math.round(mPill.height()));
+            int left = Math.round(mPill.left);
+            int top = Math.round(mPill.top);
+            mLensNode.setPosition(left, top, left + w, top + h);
+            float p = Math.min(1.15f, press);
+            mLensNode.setAlpha(Math.min(1f, press * 1.15f));
+            int pressKey = Math.round(p * 100f);
+            boolean sizeChanged = w != mLensW || h != mLensH;
+            if (sizeChanged || pressKey != mLensPressKey || dark != mLensDark) {
+                mLensW = w;
+                mLensH = h;
+                mLensPressKey = pressKey;
+                mLensDark = dark;
+                float lensFactor = Math.max(0.6f, mStyle.refraction);
+                mLensGlass.setShape(0f, 0f, w, h, h / 2f)
+                        .setLens(dp(14f) * p, dp(20f) * p * lensFactor,
+                                dp(2.6f) * p * lensFactor)
+                        .setLook(0f, 1f + 0.18f * Math.min(1f, press),
+                                p * mStyle.highlight * (dark ? 0.85f : 1f), 0)
+                        .setInnerShadow(dp(9f), 0.16f * Math.min(1f, press));
+                LiquidGlass.setBackdrop(mLensNode, mLensGlass.build());
+            }
+            if (sizeChanged || !mLensNode.hasDisplayList()) {
+                Canvas c = mLensNode.beginRecording(w, h);
+                mDot.setColor(0x01000000);
+                c.drawRect(0f, 0f, 1f, 1f, mDot);
+                mLensNode.endRecording();
+            }
+            canvas.drawRenderNode(mLensNode);
         }
 
         private void drawRim(Canvas canvas, float r, boolean dark) {

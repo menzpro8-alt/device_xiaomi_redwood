@@ -7,6 +7,7 @@ import android.graphics.Shader;
 import android.view.View;
 
 import java.lang.reflect.Method;
+import java.util.function.BiConsumer;
 
 public final class LiquidGlass {
 
@@ -47,10 +48,11 @@ public final class LiquidGlass {
             + "  float2 n = sdfNormal(p, halfSize, lensRadius);\n"
             + "  float depth = 1.0 - clamp(-d / refractionHeight, 0.0, 1.0);\n"
             + "  float dome = 1.0 - sqrt(1.0 - depth * depth);\n"
-            + "  float2 sampleCoord = coord - n * dome * refractionAmount;\n"
+            + "  float barrel = clamp(refractionAmount / 24.0, 0.0, 1.0) * 0.022 * (1.0 - depth);\n"
+            + "  float2 sampleCoord = coord - n * dome * refractionAmount - p * barrel;\n"
             + "  half4 color;\n"
             + "  if (dispersion > 0.0) {\n"
-            + "    float2 spread = n * dome * dispersion;\n"
+            + "    float2 spread = n * dome * (0.65 + 0.35 * depth) * dispersion;\n"
             + "    half4 g = content.eval(sampleCoord);\n"
             + "    color = half4(content.eval(sampleCoord + spread).r, g.g,\n"
             + "        content.eval(sampleCoord - spread).b, g.a);\n"
@@ -60,9 +62,15 @@ public final class LiquidGlass {
             + "  half lum = dot(color.rgb, half3(0.2126, 0.7152, 0.0722));\n"
             + "  color.rgb = clamp(mix(half3(lum), color.rgb, saturation), 0.0, 1.0);\n"
             + "  color.rgb = mix(color.rgb, tint.rgb, tint.a);\n"
-            + "  float edge = 1.0 - smoothstep(0.0, 1.5, -d);\n"
-            + "  float light = abs(dot(n, float2(0.7071, -0.7071)));\n"
-            + "  color.rgb += half3(edge * (0.35 + 0.65 * light) * rim);\n"
+            + "  float outerRim = 1.0 - smoothstep(0.0, 2.2, -d);\n"
+            + "  float fresnel = pow(depth, 2.6);\n"
+            + "  float keyDot = max(dot(n, float2(-0.5215, -0.8532)), 0.0);\n"
+            + "  float bounceDot = max(dot(n, float2(0.5215, 0.8532)), 0.0);\n"
+            + "  float topGleam = pow(keyDot, 1.4) * 0.85 + keyDot * 0.25;\n"
+            + "  float bottomCaustic = pow(bounceDot, 1.8) * 0.38;\n"
+            + "  float spec = outerRim * (0.16 + topGleam + bottomCaustic)\n"
+            + "      + fresnel * (0.14 * keyDot + 0.06 * bounceDot);\n"
+            + "  color.rgb += half3(spec * rim);\n"
             + "  float inset = 1.0 - smoothstep(0.0, max(innerShadowWidth, 0.001), -d);\n"
             + "  color.rgb *= 1.0 - innerShadow * inset * inset;\n"
             + "  float alpha = 1.0 - smoothstep(-0.75, 0.75, d);\n"
@@ -71,6 +79,15 @@ public final class LiquidGlass {
 
     private static final Method sViewSetBackdrop;
     private static final Method sNodeSetBackdrop;
+    private static volatile BiConsumer<View, RenderEffect> sViewSetBackdropBridge;
+    private static volatile BiConsumer<RenderNode, RenderEffect> sNodeSetBackdropBridge;
+
+    static void initBridge(
+            BiConsumer<View, RenderEffect> viewSetBackdrop,
+            BiConsumer<RenderNode, RenderEffect> nodeSetBackdrop) {
+        sViewSetBackdropBridge = viewSetBackdrop;
+        sNodeSetBackdropBridge = nodeSetBackdrop;
+    }
 
     static {
         Method viewMethod = null;
@@ -89,6 +106,22 @@ public final class LiquidGlass {
     }
 
     private final RuntimeShader mShader = new RuntimeShader(SHADER);
+    private RenderEffect mCachedEffect;
+    private boolean mDirty = true;
+    private float mLeft = Float.NaN;
+    private float mTop = Float.NaN;
+    private float mRight = Float.NaN;
+    private float mBottom = Float.NaN;
+    private float mRadius = Float.NaN;
+    private float mRefractionHeight = Float.NaN;
+    private float mRefractionAmount = Float.NaN;
+    private float mDispersion = Float.NaN;
+    private float mSaturation = Float.NaN;
+    private float mRim = Float.NaN;
+    private int mTint;
+    private boolean mTintSet;
+    private float mInnerShadowWidth = 1f;
+    private float mInnerShadow;
 
     {
         mShader.setFloatUniform("innerShadow", 0f);
@@ -96,8 +129,14 @@ public final class LiquidGlass {
     }
 
     public LiquidGlass setInnerShadow(float width, float strength) {
-        mShader.setFloatUniform("innerShadowWidth", Math.max(width, 0.001f));
-        mShader.setFloatUniform("innerShadow", strength);
+        float w = Math.max(width, 0.001f);
+        if (w != mInnerShadowWidth || strength != mInnerShadow) {
+            mInnerShadowWidth = w;
+            mInnerShadow = strength;
+            mShader.setFloatUniform("innerShadowWidth", w);
+            mShader.setFloatUniform("innerShadow", strength);
+            mDirty = true;
+        }
         return this;
     }
 
@@ -107,32 +146,59 @@ public final class LiquidGlass {
     public static final int TINT_DARK = 0x991C1C1E;
 
     public LiquidGlass setShape(float left, float top, float right, float bottom, float radius) {
-        mShader.setFloatUniform("shape", left, top, right, bottom);
-        mShader.setFloatUniform("radius", radius);
+        if (left != mLeft || top != mTop || right != mRight || bottom != mBottom
+                || radius != mRadius) {
+            mLeft = left;
+            mTop = top;
+            mRight = right;
+            mBottom = bottom;
+            mRadius = radius;
+            mShader.setFloatUniform("shape", left, top, right, bottom);
+            mShader.setFloatUniform("radius", radius);
+            mDirty = true;
+        }
         return this;
     }
 
     public LiquidGlass setLens(float height, float amount, float dispersion) {
-        mShader.setFloatUniform("refractionHeight", Math.max(height, 1f));
-        mShader.setFloatUniform("refractionAmount", amount);
-        mShader.setFloatUniform("dispersion", dispersion);
+        float h = Math.max(height, 1f);
+        if (h != mRefractionHeight || amount != mRefractionAmount || dispersion != mDispersion) {
+            mRefractionHeight = h;
+            mRefractionAmount = amount;
+            mDispersion = dispersion;
+            mShader.setFloatUniform("refractionHeight", h);
+            mShader.setFloatUniform("refractionAmount", amount);
+            mShader.setFloatUniform("dispersion", dispersion);
+            mDirty = true;
+        }
         return this;
     }
 
     public LiquidGlass setLook(float blurRadius, float saturation, float rim, int tint) {
-        mBlurRadius = blurRadius;
-        mShader.setFloatUniform("saturation", saturation);
-        mShader.setFloatUniform("rim", rim);
-        mShader.setColorUniform("tint", tint);
+        if (blurRadius != mBlurRadius || saturation != mSaturation || rim != mRim
+                || !mTintSet || tint != mTint) {
+            mBlurRadius = blurRadius;
+            mSaturation = saturation;
+            mRim = rim;
+            mTint = tint;
+            mTintSet = true;
+            mShader.setFloatUniform("saturation", saturation);
+            mShader.setFloatUniform("rim", rim);
+            mShader.setColorUniform("tint", tint);
+            mDirty = true;
+        }
         return this;
     }
 
     public RenderEffect build() {
+        if (!mDirty && mCachedEffect != null) return mCachedEffect;
         RenderEffect lens = RenderEffect.createRuntimeShaderEffect(mShader, "content");
         if (mBlurRadius > 0f) {
             lens = RenderEffect.createChainEffect(lens,
                     RenderEffect.createBlurEffect(mBlurRadius, mBlurRadius, Shader.TileMode.CLAMP));
         }
+        mCachedEffect = lens;
+        mDirty = false;
         return lens;
     }
 
@@ -145,6 +211,14 @@ public final class LiquidGlass {
     }
 
     private static void setBackdrop(View view, RenderEffect effect) {
+        BiConsumer<View, RenderEffect> bridge = sViewSetBackdropBridge;
+        if (bridge != null) {
+            try {
+                bridge.accept(view, effect);
+            } catch (RuntimeException ignored) {
+            }
+            return;
+        }
         if (sViewSetBackdrop != null) {
             try {
                 sViewSetBackdrop.invoke(view, effect);
@@ -154,6 +228,14 @@ public final class LiquidGlass {
     }
 
     static void setBackdrop(RenderNode node, RenderEffect effect) {
+        BiConsumer<RenderNode, RenderEffect> bridge = sNodeSetBackdropBridge;
+        if (bridge != null) {
+            try {
+                bridge.accept(node, effect);
+            } catch (RuntimeException ignored) {
+            }
+            return;
+        }
         if (sNodeSetBackdrop != null) {
             try {
                 sNodeSetBackdrop.invoke(node, effect);
