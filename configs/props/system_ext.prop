@@ -11,3 +11,8 @@ persist.sys.smart_charging=1
 
 # Touch game mode from the display settings, off by default
 persist.sys.touch_game_mode=0
+
+ro.mi.batt.device=redwood
+ro.product.cert=22101320G
+ro.miui.product.home=com.miui.home
+sys.displayfeature_hidl=true
