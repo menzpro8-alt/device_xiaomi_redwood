@@ -1,0 +1,4 @@
+runtime_resource_overlay {
+    name: "SystemUIProductOverlayRedwood",
+    product_specific: true,
+}

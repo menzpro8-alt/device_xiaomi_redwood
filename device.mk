@@ -419,7 +419,10 @@ endif
 PRODUCT_PACKAGES += \
     ApertureOverlayRedwood \
     CarrierConfigOverlayRedwood \
+    FrameworkProductOverlayRedwood \
     LineageSDKOverlayRedwood \
+    SettingsProductOverlayRedwood \
+    SystemUIProductOverlayRedwood \
     TelephonyOverlayRedwood
 
 PRODUCT_PACKAGES += \
