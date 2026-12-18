@@ -1,6 +1,8 @@
 package com.android.internal.penguin.glass;
 
 import android.content.Context;
+import android.content.res.Resources;
+import android.graphics.drawable.Drawable;
 import android.os.Process;
 import android.os.SystemClock;
 import android.provider.Settings;
@@ -19,6 +21,7 @@ import android.widget.TextView;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.WeakHashMap;
 
 public final class LiquidTabBars {
@@ -34,6 +37,13 @@ public final class LiquidTabBars {
     };
     private static final String[] SCROLLER_CLASSES = {
             "RecyclerView", "ListView", "ScrollView", "GridView",
+    };
+    private static final String[] EXCLUDED_BAR_CLASSES = {
+            "ScrollView", "RecyclerView", "ViewPager",
+    };
+    private static final String[] EXCLUDED_BAR_IDS = {
+            "camera", "shutter", "capture", "preview", "recorder", "lens", "picker", "control",
+            "overlay", "banner", "snackbar", "toast", "player", "seek", "media_controller",
     };
     private static final long EAGER_SCAN_INTERVAL_MS = 250;
     private static final long SCAN_INTERVAL_MS = 750;
@@ -238,18 +248,23 @@ public final class LiquidTabBars {
 
     private boolean isHeuristicBar(ViewGroup vg, int rootW, int bottomEdge, int rootH) {
         if (vg.getVisibility() != View.VISIBLE || !vg.isShown()) return false;
+        if (matches(vg.getClass(), EXCLUDED_BAR_CLASSES)) return false;
+        if (hasExcludedId(vg) || (vg.getParent() instanceof View parent && hasExcludedId(parent))) {
+            return false;
+        }
         int w = vg.getWidth();
         int h = vg.getHeight();
         if (rootW <= 0 || rootH <= 0 || w < rootW * 0.55f) return false;
         if (h < 36f * mDensity || h > 96f * mDensity) return false;
         vg.getLocationInWindow(mLocation);
         int bottom = mLocation[1] + h;
-        if (bottom < bottomEdge - 40f * mDensity || bottom > rootH + 4) return false;
+        if (bottom < bottomEdge - 12f * mDensity || bottom > rootH + 4) return false;
         if (hasEditText(vg)) return false;
 
         boolean rtl = vg.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         int count = 0;
         int tabLike = 0;
+        int iconCount = 0;
         int minW = Integer.MAX_VALUE;
         int maxW = 0;
         int minLeft = Integer.MAX_VALUE;
@@ -292,12 +307,45 @@ public final class LiquidTabBars {
             if (cy < minCy) minCy = cy;
             if (cy > maxCy) maxCy = cy;
             if (isTabLikeChild(c)) tabLike++;
+            if (hasIcon(c)) iconCount++;
         }
-        if (count < 3) return false;
+        if (count < 3 || iconCount < 3) return false;
         if (maxCy - minCy > Math.max(12f * mDensity, h * 0.35f)) return false;
         boolean similarWidths = maxW <= minW * 2.5f;
         return (similarWidths || tabLike >= 3) && tabLike >= 2
                 && (maxRight - minLeft) >= w * 0.5f;
+    }
+
+    private static boolean hasExcludedId(View v) {
+        int id = v.getId();
+        if (id == View.NO_ID) return false;
+        try {
+            String name = v.getResources().getResourceEntryName(id).toLowerCase(Locale.ROOT);
+            for (String excluded : EXCLUDED_BAR_IDS) {
+                if (name.contains(excluded)) return true;
+            }
+        } catch (Resources.NotFoundException ignored) {
+        }
+        return false;
+    }
+
+    private static boolean hasIcon(View v) {
+        if (v.getVisibility() != View.VISIBLE) return false;
+        if (v instanceof ImageView) return true;
+        if (v instanceof TextView t) {
+            for (Drawable d : t.getCompoundDrawablesRelative()) {
+                if (d != null) return true;
+            }
+            for (Drawable d : t.getCompoundDrawables()) {
+                if (d != null) return true;
+            }
+        }
+        if (v instanceof ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) {
+                if (hasIcon(g.getChildAt(i))) return true;
+            }
+        }
+        return false;
     }
 
     private static boolean hasEditText(View v) {

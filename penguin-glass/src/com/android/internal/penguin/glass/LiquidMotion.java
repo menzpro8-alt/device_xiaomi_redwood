@@ -307,9 +307,7 @@ final class LiquidMotion {
     }
 
     void animateToValue(float value) {
-        pressDown();
         updateValue(value);
-        release();
     }
 
     private float clamp(float value) {
