@@ -745,9 +745,9 @@ final class ComposeTabBar {
                         | (mStyle.accent(dark) & 0xFFFFFF);
                 mLensGlass.setShape(0f, 0f, w, h, h / 2f)
                         .setLens(dp(14f) * p, dp(20f) * p * lensFactor,
-                                dp(2.6f) * p * lensFactor)
+                                dp(1.1f) * p * lensFactor)
                         .setLook(0f, 1f + 0.18f * clampedPress,
-                                p * mStyle.highlight * (dark ? 0.85f : 1f), wash)
+                                p * mStyle.highlight * (dark ? 0.52f : 0.85f), wash)
                         .setInnerShadow(dp(9f), 0.16f * clampedPress);
                 LiquidGlass.setBackdrop(mLensNode, mLensGlass.build());
             }

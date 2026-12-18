@@ -81,8 +81,20 @@ final class GlassStyle {
         return withAlpha((r << 16) | (g << 8) | b, alpha + 0.25f * Math.abs(tint));
     }
 
+    int surfaceFallbackWash(boolean dark) {
+        int base = dark ? 0x2C2C30 : 0xF4F5F8;
+        float minAlpha = dark ? 0.52f : 0.62f;
+        float alpha = Math.max(minAlpha, (dark ? 0.16f : 0.14f) * frost + 0.25f * Math.abs(tint));
+        float mix = Math.abs(tint) * 0.6f;
+        int target = tint >= 0f ? 0xFF : 0x00;
+        int r = Math.round(((base >> 16) & 0xFF) * (1 - mix) + target * mix);
+        int g = Math.round(((base >> 8) & 0xFF) * (1 - mix) + target * mix);
+        int b = Math.round((base & 0xFF) * (1 - mix) + target * mix);
+        return withAlpha((r << 16) | (g << 8) | b, alpha);
+    }
+
     float rim(boolean dark) {
-        return (dark ? 0.42f : 0.58f) * highlight;
+        return (dark ? 0.28f : 0.52f) * highlight;
     }
 
     float blurRadius(float density) {
@@ -94,7 +106,7 @@ final class GlassStyle {
     }
 
     float dispersion(float density) {
-        return 0.75f * density * refraction;
+        return 0.45f * density * refraction;
     }
 
     void drawRim(Canvas canvas, RectF capsule, boolean dark, float density) {
@@ -107,16 +119,16 @@ final class GlassStyle {
             mRimDark = dark;
             mRimShader = new LinearGradient(0f, capsule.top, 0f, capsule.bottom,
                     new int[] {
-                        withAlpha(0xFFFFFF, (dark ? 0.52f : 0.96f) * highlight),
-                        withAlpha(0xFFFFFF, (dark ? 0.14f : 0.38f) * highlight),
-                        withAlpha(0xFFFFFF, (dark ? 0.06f : 0.16f) * highlight),
-                        withAlpha(0xFFFFFF, (dark ? 0.24f : 0.64f) * highlight),
+                        withAlpha(0xFFFFFF, (dark ? 0.34f : 0.96f) * highlight),
+                        withAlpha(0xFFFFFF, (dark ? 0.10f : 0.38f) * highlight),
+                        withAlpha(0xFFFFFF, (dark ? 0.04f : 0.16f) * highlight),
+                        withAlpha(0xFFFFFF, (dark ? 0.16f : 0.64f) * highlight),
                     },
                     new float[] {0f, 0.28f, 0.68f, 1f}, Shader.TileMode.CLAMP);
             mSheenShader = new LinearGradient(0f, capsule.top, 0f,
                     capsule.top + capsule.height() * 0.42f,
                     new int[] {
-                        withAlpha(0xFFFFFF, (dark ? 0.11f : 0.26f) * highlight),
+                        withAlpha(0xFFFFFF, (dark ? 0.07f : 0.26f) * highlight),
                         withAlpha(0xFFFFFF, 0f),
                     },
                     null, Shader.TileMode.CLAMP);

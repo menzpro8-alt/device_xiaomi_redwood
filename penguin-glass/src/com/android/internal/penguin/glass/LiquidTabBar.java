@@ -13,6 +13,7 @@ import android.graphics.RenderNode;
 import android.graphics.drawable.Drawable;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
+import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
@@ -20,6 +21,7 @@ import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
 import android.widget.Checkable;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -46,7 +48,15 @@ final class LiquidTabBar implements ViewTreeObserver.OnPreDrawListener,
     private final java.util.ArrayList<Boolean> mClippedToPadding = new java.util.ArrayList<>();
     private final java.util.ArrayList<Boolean> mClippedToOutline = new java.util.ArrayList<>();
     private final java.util.ArrayList<View> mDividers = new java.util.ArrayList<>();
+    private final java.util.ArrayList<View> mHiddenBackdrops = new java.util.ArrayList<>();
+    private final java.util.ArrayList<Float> mHiddenBackdropAlphas = new java.util.ArrayList<>();
+    private final java.util.ArrayList<View> mClearedTabSlots = new java.util.ArrayList<>();
+    private final java.util.ArrayList<Drawable> mClearedTabSlotBgs = new java.util.ArrayList<>();
+    private final java.util.ArrayList<Drawable> mClearedTabSlotFgs = new java.util.ArrayList<>();
     private boolean mWrappersCleared;
+    private final boolean mTelegramFamily;
+    private boolean mSurfaceChecked;
+    private boolean mOverSurfaceView;
     private final float mDensity;
     private final LiquidGlass mGlass = new LiquidGlass();
     private final Pill mPill = new Pill();
@@ -59,7 +69,6 @@ final class LiquidTabBar implements ViewTreeObserver.OnPreDrawListener,
 
     private final LiquidMotion mMotion = new LiquidMotion(PRESSED_SCALE, this::onMotion);
     private final Lens mLens = new Lens();
-    private final Drawable mOriginalForeground;
 
     private final float mTouchSlop;
     private boolean mDragging;
@@ -93,14 +102,14 @@ final class LiquidTabBar implements ViewTreeObserver.OnPreDrawListener,
         mOriginalBackground = bar.getBackground();
         mOriginalElevation = bar.getElevation();
         mOriginalOutline = bar.getOutlineProvider();
-        mOriginalForeground = bar.getForeground();
         mOriginalClipChildren = bar.getClipChildren();
         mOriginalClipToPadding = bar.getClipToPadding();
         mOriginalClipToOutline = bar.getClipToOutline();
+        mTelegramFamily = isTelegramFamily(bar.getContext().getPackageName());
         mTouchSlop = ViewConfiguration.get(bar.getContext()).getScaledTouchSlop();
 
         bar.setBackground(mPill);
-        bar.setForeground(mLens);
+        bar.getOverlay().add(mLens);
         bar.setElevation(0f);
         bar.setOutlineProvider(null);
         bar.setClipChildren(false);
@@ -141,6 +150,88 @@ final class LiquidTabBar implements ViewTreeObserver.OnPreDrawListener,
             }
             p = parent.getParent();
         }
+        hideSiblingBackdrops();
+        clearTelegramTabSlots();
+    }
+
+    private void hideSiblingBackdrops() {
+        int barW = mBar.getWidth();
+        int barH = mBar.getHeight();
+        if (barW <= 0 || barH <= 0) return;
+        mBar.getLocationInWindow(mWindowLocation);
+        int barBottom = mWindowLocation[1] + barH;
+        float minW = barW * 0.85f;
+        float maxH = barH + dp(40f);
+        float bottomTol = dp(24f);
+        View target = mBar;
+        for (int level = 0; level < 3; level++) {
+            ViewParent p = target.getParent();
+            if (!(p instanceof ViewGroup parent)) break;
+            int barIndex = parent.indexOfChild(target);
+            for (int i = 0; i < barIndex; i++) {
+                View sibling = parent.getChildAt(i);
+                if (sibling.getVisibility() != View.VISIBLE || sibling.getAlpha() <= 0f) continue;
+                if (sibling.getWidth() < minW) continue;
+                int sh = sibling.getHeight();
+                if (sh <= 0 || sh > maxH) continue;
+                if (sibling.isClickable() || hasContentView(sibling)) continue;
+                sibling.getLocationInWindow(mWindowLocation);
+                int sibBottom = mWindowLocation[1] + sh;
+                if (Math.abs(sibBottom - barBottom) > bottomTol) continue;
+                if (mHiddenBackdrops.contains(sibling)) continue;
+                mHiddenBackdrops.add(sibling);
+                mHiddenBackdropAlphas.add(sibling.getAlpha());
+                sibling.setAlpha(0f);
+            }
+            if (parent.getHeight() <= 0 || parent.getHeight() > barH + dp(24f)) break;
+            target = parent;
+        }
+    }
+
+    private static boolean hasContentView(View v) {
+        if (v instanceof EditText || v instanceof TextView || v instanceof ImageView) return true;
+        if (v.isClickable()) return true;
+        if (v instanceof ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) {
+                if (hasContentView(g.getChildAt(i))) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isTelegramFamily(String pkg) {
+        if (pkg == null) return false;
+        String p = pkg.toLowerCase(java.util.Locale.ROOT);
+        return p.contains("telegram") || p.contains("nekogram") || p.contains("ayugram")
+                || p.contains("extera") || p.contains("nagram") || p.contains("cherrygram")
+                || p.contains("forkgram") || p.contains("octogram") || p.contains("plus");
+    }
+
+    private void clearTelegramTabSlots() {
+        if (!mTelegramFamily) return;
+        ViewGroup container = mItems != null ? mItems : mBar;
+        clearSlotDrawables(container);
+        if (container != mBar) clearSlotDrawables(mBar);
+    }
+
+    private void clearSlotDrawables(ViewGroup container) {
+        for (int i = 0; i < container.getChildCount(); i++) {
+            View child = container.getChildAt(i);
+            Drawable bg = child.getBackground();
+            Drawable fg = child.getForeground();
+            if (bg == null && fg == null) continue;
+            int idx = mClearedTabSlots.indexOf(child);
+            if (idx < 0) {
+                mClearedTabSlots.add(child);
+                mClearedTabSlotBgs.add(bg);
+                mClearedTabSlotFgs.add(fg);
+            } else {
+                if (bg != null) mClearedTabSlotBgs.set(idx, bg);
+                if (fg != null) mClearedTabSlotFgs.set(idx, fg);
+            }
+            if (bg != null) child.setBackground(null);
+            if (fg != null) child.setForeground(null);
+        }
     }
 
     private void unclipAncestors() {
@@ -169,6 +260,19 @@ final class LiquidTabBar implements ViewTreeObserver.OnPreDrawListener,
             mDividers.get(i).setVisibility(View.VISIBLE);
         }
         mDividers.clear();
+        for (int i = 0; i < mHiddenBackdrops.size(); i++) {
+            mHiddenBackdrops.get(i).setAlpha(mHiddenBackdropAlphas.get(i));
+        }
+        mHiddenBackdrops.clear();
+        mHiddenBackdropAlphas.clear();
+        for (int i = 0; i < mClearedTabSlots.size(); i++) {
+            View v = mClearedTabSlots.get(i);
+            v.setBackground(mClearedTabSlotBgs.get(i));
+            v.setForeground(mClearedTabSlotFgs.get(i));
+        }
+        mClearedTabSlots.clear();
+        mClearedTabSlotBgs.clear();
+        mClearedTabSlotFgs.clear();
         mWrappersCleared = false;
         for (int i = 0; i < mClipped.size(); i++) {
             ViewGroup parent = mClipped.get(i);
@@ -190,7 +294,7 @@ final class LiquidTabBar implements ViewTreeObserver.OnPreDrawListener,
         mBar.setScaleX(1f);
         mBar.setScaleY(1f);
         mBar.setTranslationX(0f);
-        mBar.setForeground(mOriginalForeground);
+        mBar.getOverlay().remove(mLens);
         mBar.removeOnLayoutChangeListener(this);
         mBar.getViewTreeObserver().removeOnPreDrawListener(this);
         LiquidGlass.removeFrom(mBar);
@@ -228,6 +332,7 @@ final class LiquidTabBar implements ViewTreeObserver.OnPreDrawListener,
         int w = mBar.getWidth();
         int h = mBar.getHeight();
         if (w == 0 || h == 0) return;
+        mLens.setBounds(0, 0, w, h);
         if (!mWrappersCleared) clearWrappers();
         int navOverlap = navigationOverlap(h);
         float availTop = 0f;
@@ -262,18 +367,31 @@ final class LiquidTabBar implements ViewTreeObserver.OnPreDrawListener,
         float side = dp(SIDE_MARGIN_DP);
         mCapsule.set(side, cy - height / 2f, w - side, cy + height / 2f);
 
+        if (!mSurfaceChecked) {
+            View root = mBar.getRootView();
+            if (root != null && root.getWidth() > 0 && root.getHeight() > 0) {
+                mSurfaceChecked = true;
+                mOverSurfaceView = hasLargeSurfaceView(root,
+                        (long) root.getWidth() * root.getHeight());
+            }
+        }
         mDark = isDark();
         int key = (int) mCapsule.left * 31 + (int) mCapsule.top * 17 + (int) mCapsule.right * 7
-                + (int) mCapsule.bottom + (mDark ? 1 : 0);
+                + (int) mCapsule.bottom + (mDark ? 1 : 0) + (mOverSurfaceView ? 2 : 0);
         if (key != mLastGlassKey) {
             mLastGlassKey = key;
-            mGlass.setShape(mCapsule.left, mCapsule.top, mCapsule.right, mCapsule.bottom,
-                            height / 2f)
-                    .setLens(mStyle.lensDepth(mDensity), mStyle.lensDepth(mDensity),
-                            mStyle.dispersion(mDensity))
-                    .setLook(mStyle.blurRadius(mDensity), 1.25f, mStyle.rim(mDark),
-                            mStyle.wash(mDark))
-                    .applyTo(mBar);
+            if (mOverSurfaceView) {
+                LiquidGlass.removeFrom(mBar);
+            } else {
+                mGlass.setShape(mCapsule.left, mCapsule.top, mCapsule.right, mCapsule.bottom,
+                                height / 2f)
+                        .setLens(mStyle.lensDepth(mDensity), mStyle.lensDepth(mDensity),
+                                mStyle.dispersion(mDensity))
+                        .setLook(mStyle.blurRadius(mDensity), 1.25f, mStyle.rim(mDark),
+                                mStyle.wash(mDark))
+                        .applyTo(mBar);
+            }
+            mPill.invalidateSelf();
         }
         int inset = Math.round(dp(SIDE_MARGIN_DP + INNER_PADDING_DP));
         if (mItems == mBar) {
@@ -299,6 +417,21 @@ final class LiquidTabBar implements ViewTreeObserver.OnPreDrawListener,
         collectTabParts();
         updateSelection(mSelected >= 0);
         recolorTabs();
+    }
+
+    private static boolean hasLargeSurfaceView(View v, long rootArea) {
+        if (v.getVisibility() != View.VISIBLE || v.getWidth() <= 0 || v.getHeight() <= 0) {
+            return false;
+        }
+        if (v instanceof SurfaceView) {
+            return (long) v.getWidth() * v.getHeight() * 2L >= rootArea;
+        }
+        if (v instanceof ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) {
+                if (hasLargeSurfaceView(g.getChildAt(i), rootArea)) return true;
+            }
+        }
+        return false;
     }
 
     private final RectF mSpan = new RectF();
@@ -415,6 +548,35 @@ final class LiquidTabBar implements ViewTreeObserver.OnPreDrawListener,
                 if (parts[j] instanceof TextView text && text.getCurrentTextColor() != color) {
                     text.setTextColor(color);
                 }
+            }
+            if (mTelegramFamily && parts[1] == null && parts[2] == null && parts[3] == null
+                    && parts[5] != null) {
+                recolorTelegramTab(parts[5], color);
+            }
+        }
+    }
+
+    private void recolorTelegramTab(View v, int color) {
+        if (v.getVisibility() != View.VISIBLE) return;
+        if (v instanceof TextView text) {
+            if (text.getCurrentTextColor() != color) {
+                text.setTextColor(color);
+            }
+            return;
+        }
+        if (v instanceof ImageView icon) {
+            Drawable d = icon.getDrawable();
+            if (d != null && !(d instanceof android.graphics.drawable.BitmapDrawable)) {
+                ColorStateList tint = icon.getImageTintList();
+                if (tint == null || tint.getDefaultColor() != color || tint.isStateful()) {
+                    icon.setImageTintList(ColorStateList.valueOf(color));
+                }
+            }
+            return;
+        }
+        if (v instanceof ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) {
+                recolorTelegramTab(g.getChildAt(i), color);
             }
         }
     }
@@ -582,6 +744,11 @@ final class LiquidTabBar implements ViewTreeObserver.OnPreDrawListener,
             }
             if (parent.getElevation() != 0f) parent.setElevation(0f);
         }
+        for (int i = 0; i < mHiddenBackdrops.size(); i++) {
+            View backdrop = mHiddenBackdrops.get(i);
+            if (backdrop.getAlpha() != 0f) backdrop.setAlpha(0f);
+        }
+        clearTelegramTabSlots();
         if (mItems != null && !mDragging) updateSelection(true);
         recolorTabs();
         return true;
@@ -940,6 +1107,11 @@ final class LiquidTabBar implements ViewTreeObserver.OnPreDrawListener,
         public void draw(Canvas canvas) {
             if (mCapsule.isEmpty()) return;
             drawShadow(canvas);
+            if (mOverSurfaceView) {
+                mPaint.setColor(mStyle.surfaceFallbackWash(mDark));
+                float r = mCapsule.height() / 2f;
+                canvas.drawRoundRect(mCapsule, r, r, mPaint);
+            }
 
             if (!pillRect(mRect)) return;
             mStyle.drawNavigator(canvas, mRect, mMotion.press(), mDark, mDensity);
@@ -989,9 +1161,9 @@ final class LiquidTabBar implements ViewTreeObserver.OnPreDrawListener,
                 float lensFactor = Math.max(0.6f, mStyle.refraction);
                 mGlass.setShape(0f, 0f, w, h, h / 2f)
                         .setLens(dp(14f) * p, dp(20f) * p * lensFactor,
-                                dp(2.6f) * p * lensFactor)
+                                dp(1.1f) * p * lensFactor)
                         .setLook(0f, 1f + 0.18f * Math.min(1f, press),
-                                p * mStyle.highlight * (mDark ? 0.85f : 1f), 0)
+                                p * mStyle.highlight * (mDark ? 0.52f : 0.85f), 0)
                         .setInnerShadow(dp(9f), 0.16f * Math.min(1f, press));
                 LiquidGlass.setBackdrop(mNode, mGlass.build());
             }
