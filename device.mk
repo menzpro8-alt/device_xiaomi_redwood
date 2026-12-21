@@ -561,7 +561,7 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     vendor.lineage.touch-service.xiaomi
 
-$(call soong_config_set,XIAOMI_TOUCH,HIGH_TOUCH_POLLING_PATH,/sys/devices/platform/soc/a94000.spi/spi_master/spi0/spi0.0/switch_report_rate)
+$(call soong_config_set,XIAOMI_TOUCH,HIGH_TOUCH_POLLING_PATH,/sys/devices/platform/soc/ac0000.qcom$(comma)qupv3_1_geni_se/a94000.spi/spi_master/spi0/spi0.0/switch_report_rate)
 
 # Ueventd
 PRODUCT_COPY_FILES += \
