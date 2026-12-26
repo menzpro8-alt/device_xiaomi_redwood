@@ -3,3 +3,10 @@ allow init vendor_sysfs_battery_supply:file w_file_perms;
 
 # Touch game mode from the display settings, written by init.redwood.touch.rc
 allow init vendor_sysfs_touch_mode:file w_file_perms;
+
+# Force fast charging sends the battery cooling device its own thermal level
+# again, through the /dev/thermal/cdev-by-name link, so the charger applies it
+allow init thermal_link_device:dir search;
+allow init thermal_link_device:lnk_file read;
+allow init sysfs_thermal:dir search;
+allow init sysfs_thermal:file rw_file_perms;
