@@ -15,6 +15,11 @@ on property:sys.boot_completed=1
 # default.
 # Force fast charging: thermal_remove makes it ignore the thermal current
 # limits that otherwise slow charging while the phone is warm or in use.
+#
+# The firmware reads thermal_remove only when it gets a thermal level, and
+# mi_thermald sends one only when the phone heats or cools. Send the battery
+# cooling device the level it already has, so the switch takes effect at once
+# instead of at the next level change.
 on property:sys.boot_completed=1 && property:persist.sys.smart_charging=1
     write /sys/class/qcom-battery/smart_batt 1
 
@@ -23,6 +28,8 @@ on property:sys.boot_completed=1 && property:persist.sys.smart_charging=0
 
 on property:sys.boot_completed=1 && property:persist.sys.force_fast_charge=1
     write /sys/class/qcom-battery/thermal_remove 1
+    copy /dev/thermal/cdev-by-name/battery/cur_state /dev/thermal/cdev-by-name/battery/cur_state
 
 on property:sys.boot_completed=1 && property:persist.sys.force_fast_charge=0
     write /sys/class/qcom-battery/thermal_remove 0
+    copy /dev/thermal/cdev-by-name/battery/cur_state /dev/thermal/cdev-by-name/battery/cur_state
