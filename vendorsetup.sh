@@ -30,7 +30,7 @@ _redwood_vendorsetup() {
     _redwood_clone "vendor/xiaomi/redwood-miuicamera" \
         "https://github.com/suvojeet-sengupta/android_vendor_xiaomi_redwood-miuicamera.git" "miui-seventeen"
     _redwood_clone "vendor/mivendor/holi" \
-        "https://github.com/rimaki5/android_vendor_xiaomi_mivendor.git" "64-only"
+        "https://github.com/menzpro8-alt/android_vendor_xiaomi_mivendor.git" "64-only"
 
     # Assemble split MiuiCamera.apk immediately on first envsetup pass
     local miuicam_dir="$rom_root/vendor/xiaomi/redwood-miuicamera/vendor/proprietary/system/priv-app/MiuiCamera"
@@ -62,7 +62,7 @@ _redwood_vendorsetup() {
     _redwood_clone "hardware/redwood-compat" \
         "https://github.com/suvojeet-sengupta/android_hardware_redwood_compat.git" "seventeen"
     _redwood_clone "packages/apps/AxionFx" \
-        "https://github.com/menzpro8-alt/android_packages_apps_AxionFx.git" "lineage-24.0"
+        "https://github.com/menzpro8-alt/android_packages_apps_AxionFx.git" "64-only"
     _redwood_clone "external/steam-audio" \
         "https://github.com/AxionAOSP/android_external_steam-audio.git" "lineage-24.0"
 
