@@ -1,0 +1,34 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_binary {
+    name: "vendor.qti.media.c2@1.0-service",
+    vendor: true,
+    relative_install_path: "hw",
+    compile_multilib: "64",
+
+    srcs: ["service.cpp"],
+
+    shared_libs: [
+        "android.hardware.media.c2@1.0",
+        "libavservices_minijail",
+        "libbinder",
+        "libcodec2_hidl@1.0",
+        "libcodec2_vndk",
+        "libcutils",
+        "libhidlbase",
+        "liblog",
+        "libutils",
+        "libvndksupport",
+    ],
+
+    header_libs: [
+        "libcodec2_headers",
+    ],
+
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}

@@ -10,7 +10,7 @@ TARGET_NFC_SUPPORTED_SKUS := redwood
 # Inherit from those products. Most specific first.
 TARGET_SUPPORTS_OMX_SERVICE := false
 
-$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
 # Enable virtual A/B OTA
@@ -90,6 +90,8 @@ PRODUCT_PACKAGES += \
     android.hardware.audio.effect@7.0-impl \
     android.hardware.audio.service \
     android.hardware.soundtrigger@2.3-impl
+
+$(call soong_config_set,android_hardware_audio,run_64bit,true)
 
 
 # Display
@@ -345,6 +347,9 @@ $(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class
 $(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,true)
 
 # Media
+PRODUCT_PACKAGES += \
+    vendor.qti.media.c2@1.0-service
+
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/media/init.qti.media.sh:$(TARGET_COPY_OUT_VENDOR)/bin/init.qti.media.sh \
     $(LOCAL_PATH)/media/init.qti.media.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.qti.media.rc
