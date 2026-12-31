@@ -126,6 +126,13 @@ if old in txt:
         sed -i '/static unsigned int stdev_ref_cnt = 0;/i int dbg_trace_max_lab_reads = 0;' "$st_c"
     fi
 
+    # Drop GoogleContacts, GoogleDialer, and DocumentsUIGoogle from gms_pico.mk
+    # so AOSP Contacts, Dialer, and DocumentsUI (Files) are installed instead
+    local gms_pico="$rom_root/vendor/gms/gms_pico.mk"
+    if [ -f "$gms_pico" ]; then
+        sed -i '/^[[:space:]]*GoogleContacts[[:space:]]*\\$/d; /^[[:space:]]*GoogleDialer[[:space:]]*\\$/d; /^[[:space:]]*DocumentsUIGoogle[[:space:]]*\\$/d' "$gms_pico"
+    fi
+
     unset -f _redwood_clone
 }
 
