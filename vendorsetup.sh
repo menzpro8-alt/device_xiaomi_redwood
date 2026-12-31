@@ -68,6 +68,50 @@ _redwood_vendorsetup() {
     if [ -f "$rom_root/external/pffft/Android.bp" ] && ! grep -q "//external/steam-audio" "$rom_root/external/pffft/Android.bp"; then
         sed -i '/"\/\/external\/webrtc:__subpackages__",/i \        "//external/steam-audio",\n        "//packages/apps/AxionFx:__subpackages__",' "$rom_root/external/pffft/Android.bp"
     fi
+
+    # Fix libcodec2_hidl_shim.vendor for hardware/dolby
+    if [ -f "$rom_root/hardware/redwood-compat/Android.bp" ] && grep -q "vendor: true," "$rom_root/hardware/redwood-compat/Android.bp"; then
+        sed -i 's/vendor: true,/vendor_available: true,/' "$rom_root/hardware/redwood-compat/Android.bp"
+    fi
+
+    # Fix LunarisDolby ExposedDropdownMenu / menuAnchor for Material3 1.5+
+    local dolby_eq="$rom_root/packages/apps/DolbyUI/LunarisDolby/src/org/lunaris/dolby/ui/screens/ModernEqualizerScreen.kt"
+    if [ -f "$dolby_eq" ] && ! grep -q "ExposedDropdownMenuAnchorType" "$dolby_eq"; then
+        sed -i '/import androidx.compose.material3.ExposedDropdownMenuBox/i import androidx.compose.material3.ExposedDropdownMenu\nimport androidx.compose.material3.ExposedDropdownMenuAnchorType' "$dolby_eq"
+        sed -i 's/\.menuAnchor()/\.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)/' "$dolby_eq"
+    fi
+
+    # Fix missing C++23 standard headers in hardware/xiaomi
+    local x_sess="$rom_root/hardware/xiaomi/aidl/fingerprint/Session.cpp"
+    if [ -f "$x_sess" ] && ! grep -q "#include <functional>" "$x_sess"; then
+        sed -i '/#include <thread>/i #include <functional>' "$x_sess"
+    fi
+    local x_fp="$rom_root/hardware/xiaomi/aidl/fingerprint/Fingerprint.cpp"
+    if [ -f "$x_fp" ] && ! grep -q "#include <algorithm>" "$x_fp"; then
+        sed -i '/#include "Fingerprint.h"/a \n#include <algorithm>' "$x_fp"
+    fi
+    local x_sens="$rom_root/hardware/xiaomi/aidl/sensors/HalProxy.cpp"
+    if [ -f "$x_sens" ] && ! grep -q "#include <mutex>" "$x_sens"; then
+        sed -i '/#include <cinttypes>/i #include <algorithm>' "$x_sens"
+        sed -i '/#include <thread>/i #include <mutex>' "$x_sens"
+    fi
+
+    # Fix duplicate symbol dbg_trace_max_lab_reads in st-hal
+    local st_h="$rom_root/vendor/qcom/opensource/audio-hal/st-hal/sound_trigger_hw.h"
+    local st_c="$rom_root/vendor/qcom/opensource/audio-hal/st-hal/sound_trigger_hw.c"
+    if [ -f "$st_h" ] && grep -q "^int dbg_trace_max_lab_reads;" "$st_h"; then
+        python3 -c '
+h = "'"$st_h"'"
+txt = open(h).read()
+old = "#ifdef LINUX_ENABLED\nextern int dbg_trace_max_lab_reads;\n#else\nint dbg_trace_max_lab_reads;\n#endif"
+if old in txt:
+    open(h, "w").write(txt.replace(old, "extern int dbg_trace_max_lab_reads;", 1))
+'
+    fi
+    if [ -f "$st_c" ] && ! grep -q "int dbg_trace_max_lab_reads" "$st_c"; then
+        sed -i '/static unsigned int stdev_ref_cnt = 0;/i int dbg_trace_max_lab_reads = 0;' "$st_c"
+    fi
+
     _redwood_clone "packages/apps/ArchiveTune" \
         "https://github.com/menzpro8-alt/packages_apps_ArchiveTune.git" "main"
 

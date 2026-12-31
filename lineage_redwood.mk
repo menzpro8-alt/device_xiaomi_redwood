@@ -24,6 +24,7 @@ TARGET_INCLUDES_DolbyVision := true
 $(call inherit-product, device/xiaomi/redwood/device.mk)
 
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+$(call inherit-product-if-exists, vendor/lineage-priv/keys/keys.mk)
 
 PRODUCT_BRAND := POCO
 PRODUCT_DEVICE := redwood
