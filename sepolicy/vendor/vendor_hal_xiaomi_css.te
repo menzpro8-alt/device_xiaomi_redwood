@@ -14,6 +14,4 @@ allow vendor_hal_xiaomi_css vendor_mistcdisplay_service:service_manager find;
 allow vendor_hal_xiaomi_css vendor_qdisplay_service:service_manager find;
 binder_call(vendor_hal_xiaomi_css, hal_graphics_composer_default)
 
-userdebug_or_eng(`
-  permissive vendor_hal_xiaomi_css;
-')
+permissive vendor_hal_xiaomi_css;
