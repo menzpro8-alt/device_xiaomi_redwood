@@ -115,6 +115,13 @@ if old in txt:
     _redwood_clone "packages/apps/ArchiveTune" \
         "https://github.com/menzpro8-alt/packages_apps_ArchiveTune.git" "main"
 
+    # Drop GoogleContacts, GoogleDialer, and DocumentsUIGoogle from gms_pico.mk
+    # so AOSP Contacts, Dialer, and DocumentsUI (Files) are installed instead
+    local gms_pico="$rom_root/vendor/gms/gms_pico.mk"
+    if [ -f "$gms_pico" ]; then
+        sed -i '/^[[:space:]]*GoogleContacts[[:space:]]*\\$/d; /^[[:space:]]*GoogleDialer[[:space:]]*\\$/d; /^[[:space:]]*DocumentsUIGoogle[[:space:]]*\\$/d' "$gms_pico"
+    fi
+
     unset -f _redwood_clone
 }
 
