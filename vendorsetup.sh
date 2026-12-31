@@ -122,6 +122,28 @@ if old in txt:
         sed -i '/^[[:space:]]*GoogleContacts[[:space:]]*\\$/d; /^[[:space:]]*GoogleDialer[[:space:]]*\\$/d; /^[[:space:]]*DocumentsUIGoogle[[:space:]]*\\$/d' "$gms_pico"
     fi
 
+    # Fix MiuiCamera getANativeWindow() crash on Android 17 QPR2:
+    # Surface::connect(int, sp<IProducerListener>, bool) shifted vtable slot and
+    # changed listener type to SurfaceListener; redirect to Surface::connect(int) (+0xb8)
+    local miui_lib_dir="$rom_root/vendor/xiaomi/redwood-miuicamera/vendor/proprietary/system/lib64"
+    if [ -d "$miui_lib_dir" ]; then
+        python3 -c '
+import pathlib
+d = pathlib.Path("'"$miui_lib_dir"'")
+for name, old_hex in [
+    ("libcamera_algoup_jni.xiaomi.so", "41008052e3031f2a08a940f900013fd6"),
+    ("libcamera_mianode_jni.xiaomi.so", "41008052e3031f2a08ad40f900013fd6"),
+]:
+    p = d / name
+    if p.is_file():
+        data = p.read_bytes()
+        old = bytes.fromhex(old_hex)
+        new = bytes.fromhex("41008052e3031f2a085d40f900013fd6")
+        if old in data:
+            p.write_bytes(data.replace(old, new, 1))
+'
+    fi
+
     unset -f _redwood_clone
 }
 
