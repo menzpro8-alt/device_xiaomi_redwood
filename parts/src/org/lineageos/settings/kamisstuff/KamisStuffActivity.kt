@@ -66,7 +66,6 @@ import org.lineageos.settings.display.DcDimmingSettingsActivity
 import org.lineageos.settings.display.DisplayColorActivity
 import org.lineageos.settings.fps.FPSInfoService
 import org.lineageos.settings.fps.FPSTileService
-import org.lineageos.settings.glass.LiquidGlassActivity
 import org.lineageos.settings.hbm.HBMActivity
 import org.lineageos.settings.kcal.KcalSettingsActivity
 import org.lineageos.settings.kernelmanager.KernelManagerActivity
@@ -381,13 +380,6 @@ private fun KamisStuffScreen(
                                         onClick = { context.startActivity(Intent(context, HBMActivity::class.java)) },
                                     )
                                 }
-                            }
-                            add {
-                                HyperArrowPreference(
-                                    title = stringResource(R.string.liquid_glass_title),
-                                    summary = stringResource(R.string.liquid_glass_summary),
-                                    onClick = { context.startActivity(Intent(context, LiquidGlassActivity::class.java)) },
-                                )
                             }
                         }
                         HyperCard {

@@ -328,21 +328,6 @@
     <string name="nr_sa_footer">Turning on 5G SA also turns on calls over 5G (VoNR) for that SIM. On Airtel it also writes the IMS settings VoNR needs, which take effect after a restart. The setting is applied again at every boot.</string>
     <string name="nr_sa_restart">Restart the phone to finish turning on calls over 5G</string>
 
-    <string name="liquid_glass_title">Liquid Glass</string>
-    <string name="liquid_glass_summary">Refractive glass effect for app navigation bars</string>
-    <string name="liquid_glass_enable_title">Enable Liquid Glass</string>
-    <string name="liquid_glass_appearance_section">Appearance</string>
-    <string name="liquid_glass_blur_title">Blur</string>
-    <string name="liquid_glass_tint_title">Tint</string>
-    <string name="liquid_glass_frost_title">Frost</string>
-    <string name="liquid_glass_highlight_title">Highlight</string>
-    <string name="liquid_glass_refraction_title">Refraction</string>
-    <string name="liquid_glass_reset_defaults">Reset to defaults</string>
-    <string name="liquid_glass_apps_section">Applications</string>
-    <string name="liquid_glass_mode_inline">Inline</string>
-    <string name="liquid_glass_mode_floating">Floating</string>
-
-
     <string name="action_apply">Apply</string>
     <string name="action_reset">Reset</string>
     <string name="app_language_title">App language</string>

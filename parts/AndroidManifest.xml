@@ -307,11 +307,6 @@
             android:exported="false" />
 
         <activity
-            android:name=".glass.LiquidGlassActivity"
-            android:label="@string/liquid_glass_title"
-            android:exported="false" />
-
-        <activity
             android:name=".about.AboutActivity"
             android:label="@string/about_title"
             android:exported="false" />
