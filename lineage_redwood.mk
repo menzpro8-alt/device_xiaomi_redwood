@@ -12,9 +12,11 @@ WITH_ADB_INSECURE := true
 endif
 
 WITH_GMS := true
-TARGET_USES_PICO_GAPPS := true
-TARGET_ENABLE_BLUR := true
+ZEROONE_MAINTAINER := Hamid
+TARGET_PROVIDES_FACE_UNLOCK_HAL := true
+TARGET_SUPPORTS_BLUR := true
 TARGET_SUPPORTS_QUICK_TAP := true
+TARGET_BLOCK_PLAY_GCAM := true
 TARGET_HAS_UDFPS := false
 
 # Audio & Dolby flags (set before inheriting device.mk and vendor/lineage/config/common.mk)
@@ -57,4 +59,6 @@ PRODUCT_PACKAGES += \
     Launcher3QuickStep \
     messaging \
     Recorder \
+    RedwoodRemoveDocumentsUIGoogle \
+    RedwoodRemoveUpdater \
     Twelve

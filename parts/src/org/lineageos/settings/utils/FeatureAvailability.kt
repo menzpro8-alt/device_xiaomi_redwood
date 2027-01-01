@@ -73,27 +73,29 @@ object FeatureAvailability {
     )
 
     fun getAvailabilityStatus(context: Context, feature: Feature): AvailabilityStatus {
-        val supported = when (feature) {
-            Feature.KCAL -> FileUtils.isFileWritable(context.getString(R.string.config_kcalRedSysNode))
-            Feature.DISPLAY_COLOR -> DisplayFeatureClient.isAvailable
-            Feature.FPS_INFO -> FileUtils.isFileReadable(context.getString(R.string.config_fpsInfoSysNode))
-            Feature.HIGH_TOUCH_POLLING -> {
-                val node = context.getString(R.string.config_touchPollingSysNode)
-                FileUtils.isFileReadable(node) && FileUtils.isFileWritable(node)
+        val supported = try {
+            when (feature) {
+                Feature.KCAL -> FileUtils.isFileWritable(context.getString(R.string.config_kcalRedSysNode))
+                Feature.DISPLAY_COLOR -> DisplayFeatureClient.isAvailable
+                Feature.FPS_INFO -> FileUtils.isFileReadable(context.getString(R.string.config_fpsInfoSysNode))
+                Feature.HIGH_TOUCH_POLLING -> {
+                    val node = context.getString(R.string.config_touchPollingSysNode)
+                    FileUtils.isFileReadable(node) && FileUtils.isFileWritable(node)
+                }
+                Feature.TOUCH_FEATURE -> TouchFeatureClient.isAvailable
+                Feature.DT2W -> DT2WSwitchPreference.isSupported(context)
+                Feature.DC_DIMMING -> FileUtils.fileExists(DcDimmingUtils.DC_DIMMING_NODE)
+                Feature.HBM -> FileUtils.fileExists(HBMUtils.getHbmNode())
+                Feature.DIRAC -> {
+                    DiracUtils.getInstance(context)
+                    true
+                }
+                Feature.THERMAL -> FileUtils.fileExists(THERMAL_SCONFIG_NODE)
+                Feature.CHARGING_CONTROL -> ChargingUtils.getInstance(context).isSupported()
+                Feature.KERNEL_MANAGER -> FileUtils.isFileWritable(CPU_GOVERNOR_NODE)
             }
-            Feature.TOUCH_FEATURE -> TouchFeatureClient.isAvailable
-            Feature.DT2W -> DT2WSwitchPreference.isSupported(context)
-            Feature.DC_DIMMING -> FileUtils.fileExists(DcDimmingUtils.DC_DIMMING_NODE)
-            Feature.HBM -> FileUtils.fileExists(HBMUtils.getHbmNode())
-            Feature.DIRAC -> try {
-                DiracUtils.getInstance(context)
-                true
-            } catch (_: Exception) {
-                false
-            }
-            Feature.THERMAL -> FileUtils.fileExists(THERMAL_SCONFIG_NODE)
-            Feature.CHARGING_CONTROL -> ChargingUtils.getInstance(context).isSupported()
-            Feature.KERNEL_MANAGER -> FileUtils.isFileWritable(CPU_GOVERNOR_NODE)
+        } catch (_: Throwable) {
+            false
         }
         return if (supported) {
             AvailabilityStatus.AVAILABLE

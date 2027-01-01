@@ -102,7 +102,7 @@ if old in txt:
     fi
     local x_fp="$rom_root/hardware/xiaomi/aidl/fingerprint/Fingerprint.cpp"
     if [ -f "$x_fp" ] && ! grep -q "#include <algorithm>" "$x_fp"; then
-        sed -i '/#include "Fingerprint.h"/a \n#include <algorithm>' "$x_fp"
+        sed -i '/#include "Fingerprint.h"/a #include <algorithm>' "$x_fp"
     fi
     local x_sens="$rom_root/hardware/xiaomi/aidl/sensors/HalProxy.cpp"
     if [ -f "$x_sens" ] && ! grep -q "#include <mutex>" "$x_sens"; then

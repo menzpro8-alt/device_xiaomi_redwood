@@ -97,7 +97,10 @@ public class ChargingUtils {
     }
 
     public boolean isSupported() {
-        return getService() != null;
+        if (mService != null && mService.asBinder().isBinderAlive()) {
+            return true;
+        }
+        return ServiceManager.checkService(SERVICE_NAME) != null;
     }
 
     public boolean setChargingEnabled(boolean enable) {

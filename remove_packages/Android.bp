@@ -1,0 +1,29 @@
+//
+// SPDX-FileCopyrightText: 2026 ZeroOne OS
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_prebuilt_binary {
+    name: "RedwoodRemoveUpdater",
+    system_ext_specific: true,
+    overrides: [
+        "Updater",
+    ],
+    strip: {
+        none: true,
+    },
+    check_elf_files: false,
+    srcs: ["RedwoodRemoveUpdater"],
+}
+
+cc_prebuilt_binary {
+    name: "RedwoodRemoveDocumentsUIGoogle",
+    overrides: [
+        "DocumentsUIGoogle",
+    ],
+    strip: {
+        none: true,
+    },
+    check_elf_files: false,
+    srcs: ["RedwoodRemoveDocumentsUIGoogle"],
+}
